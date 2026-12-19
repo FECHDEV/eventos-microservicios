@@ -381,7 +381,7 @@ FA-03 Alta de personal (a partir del paso 2)
 1. El caso de uso empieza cuando el Administrador accede a la gestión de eventos.
 2. El sistema muestra los eventos registrados.
 3. El Administrador selecciona registrar un nuevo evento o modificar uno existente.
-4. El sistema solicita la información del evento: descripción, fecha, hora de inicio y finalización, lugar, restricción de edad y límite de compra.
+4. El sistema solicita la información del evento: descripción, categoría, fecha, hora de inicio y finalización, lugar (uno ya registrado o uno nuevo, que se registra con el evento), restricción de edad y límite de compra.
 5. El Administrador ingresa la información solicitada.
 6. El sistema valida que la información sea correcta y esté completa.
 7. El sistema registra el evento y confirma la operación.
