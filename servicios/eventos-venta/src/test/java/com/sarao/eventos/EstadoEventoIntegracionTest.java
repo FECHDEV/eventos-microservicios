@@ -41,6 +41,7 @@ class EstadoEventoIntegracionTest {
 	@AfterEach
 	void limpiar() {
 		jdbc.update("DELETE FROM tipo_entrada");
+		jdbc.update("DELETE FROM postergacion");
 		jdbc.update("DELETE FROM evento");
 	}
 
@@ -52,7 +53,7 @@ class EstadoEventoIntegracionTest {
 		MvcTestResult alta = mvc.post().uri("/api/eventos").with(administrador())
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("""
-						{"nombre":"Noche de jazz","fecha":"%s","horaInicio":"%s","horaFin":"%s","lugar":"Teatro Municipal"}
+						{"nombre":"Noche de jazz","fecha":"%s","horaInicio":"%s","horaFin":"%s","lugar":"Teatro Municipal","idCategoria":1}
 						""".formatted(fecha, inicio, fin)).exchange();
 		assertThat(alta).hasStatus(HttpStatus.CREATED);
 		return JsonPath.read(alta.getResponse().getContentAsString(), "$.idEvento");
@@ -132,6 +133,18 @@ class EstadoEventoIntegracionTest {
 		assertThat(ayer).hasStatus(HttpStatus.BAD_REQUEST);
 		assertThat(reactivado).bodyJson().extractingPath("$.estado").isEqualTo("ACTIVO");
 		assertThat(reactivado).bodyJson().extractingPath("$.ventaAbierta").isEqualTo(true);
+
+		// CU-12 RF-34 a RF-36: la ficha guarda las dos postergaciones, con la fecha intermedia y quién las hizo; las
+		// rechazadas no quedan registradas
+		MvcTestResult ficha = mvc.get().uri("/api/eventos/{id}", id).with(administrador()).exchange();
+		assertThat(ficha).bodyJson().extractingPath("$.fechaOriginal").isEqualTo(fecha.toString());
+		assertThat(ficha).bodyJson().extractingPath("$.postergaciones[*].fechaAnterior").asArray()
+				.containsExactly(fecha.toString(), fecha.plusDays(5).toString());
+		assertThat(ficha).bodyJson().extractingPath("$.postergaciones[*].fechaNueva").asArray()
+				.containsExactly(fecha.plusDays(5).toString(), fecha.plusDays(20).toString());
+		assertThat(ficha).bodyJson().extractingPath("$.postergaciones[*].idUsuario").asArray().containsExactly(1, 1);
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM postergacion WHERE id_evento = ?", Integer.class, id))
+				.isEqualTo(2);
 	}
 
 	// RF-17 y RF-18: cerrar la venta a mano, dos veces

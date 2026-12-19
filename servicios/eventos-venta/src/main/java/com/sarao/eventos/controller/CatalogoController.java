@@ -2,6 +2,7 @@ package com.sarao.eventos.controller;
 
 import java.time.Duration;
 import java.time.LocalDate;
+import java.util.List;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.CacheControl;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.sarao.eventos.dto.CategoriaResponse;
 import com.sarao.eventos.dto.EventoCatalogoResponse;
 import com.sarao.eventos.dto.EventoCatalogoResumenResponse;
 import com.sarao.eventos.dto.PaginaResponse;
@@ -34,9 +36,16 @@ public class CatalogoController {
 	public PaginaResponse<EventoCatalogoResumenResponse> buscar(@RequestParam(required = false) String texto,
 			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
 			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
+			@RequestParam(required = false) Long categoria,
 			@RequestParam(defaultValue = "0") int pagina, @RequestParam(defaultValue = "12") int tamano) {
-		return PaginaResponse.from(catalogoService.buscar(texto, desde, hasta, pagina, tamano),
+		return PaginaResponse.from(catalogoService.buscar(texto, desde, hasta, categoria, pagina, tamano),
 				EventoCatalogoResumenResponse::from);
+	}
+
+	// CU-05 RF-21. Va antes que /{idEvento} por ser una ruta literal: Spring la prefiere
+	@GetMapping("/categorias")
+	public List<CategoriaResponse> categorias() {
+		return catalogoService.categorias().stream().map(CategoriaResponse::from).toList();
 	}
 
 	@GetMapping("/{idEvento}")

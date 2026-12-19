@@ -65,7 +65,7 @@ public class CorreosDeCompra {
 	private static Map<String, Object> detalle(Reserva reserva, Contacto contacto) {
 		Evento evento = reserva.getTipoEntrada().getEvento();
 		return Map.of("correo", contacto.correo(), "nombre", contacto.nombre(), "evento", evento.getNombre(),
-				"fecha", evento.getFecha(), "horaInicio", evento.getHoraInicio(), "lugar", evento.getLugar(),
+				"fecha", evento.getFecha(), "horaInicio", evento.getHoraInicio(), "lugar", evento.getLugar().getNombre(),
 				"tipo", reserva.getTipoEntrada().getNombre(), "cantidad", reserva.getCantidad(),
 				"precioUnitario", reserva.getPrecioUnitario(), "total", reserva.total());
 	}

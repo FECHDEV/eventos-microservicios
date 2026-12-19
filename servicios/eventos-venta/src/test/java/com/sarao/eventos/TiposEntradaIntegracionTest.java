@@ -44,6 +44,7 @@ class TiposEntradaIntegracionTest {
 	@AfterEach
 	void limpiar() {
 		jdbc.update("DELETE FROM tipo_entrada");
+		jdbc.update("DELETE FROM postergacion");
 		jdbc.update("DELETE FROM evento");
 	}
 
@@ -52,7 +53,7 @@ class TiposEntradaIntegracionTest {
 		MvcTestResult alta = mvc.post().uri("/api/eventos").with(administrador())
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("""
-						{"nombre":"%s","fecha":"%s","horaInicio":"22:00","horaFin":"03:00","lugar":"Teatro Municipal"}
+						{"nombre":"%s","fecha":"%s","horaInicio":"22:00","horaFin":"03:00","lugar":"Teatro Municipal","idCategoria":1}
 						""".formatted(nombre, fecha)).exchange();
 		assertThat(alta).hasStatus(HttpStatus.CREATED);
 		return JsonPath.read(alta.getResponse().getContentAsString(), "$.idEvento");

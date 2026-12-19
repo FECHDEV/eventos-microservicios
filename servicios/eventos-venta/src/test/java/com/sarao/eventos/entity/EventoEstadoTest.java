@@ -1,5 +1,8 @@
 package com.sarao.eventos.entity;
 
+import static com.sarao.eventos.DatosDePrueba.concierto;
+import static com.sarao.eventos.DatosDePrueba.lugar;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDate;
@@ -15,7 +18,7 @@ class EventoEstadoTest {
 	private static final LocalDate FECHA = LocalDate.of(2026, 10, 4);
 
 	private static Evento evento(LocalTime inicio, LocalTime fin) {
-			return Evento.registrar(1L, "Noche de jazz", null, FECHA, inicio, fin, "Teatro Municipal", null, null);
+			return Evento.registrar(1L, "Noche de jazz", null, FECHA, inicio, fin, lugar("Teatro Municipal"), concierto(), null, null);
 	}
 
 	private static Evento enEstado(EstadoEvento estado) {
@@ -35,13 +38,15 @@ class EventoEstadoTest {
 		assertThat(borrador.isVentaAbierta()).isTrue();
 	}
 
-	// RF-9 y RF-10: la fecha nueva, y la original solo la primera vez
+	// RF-9 y RF-10: la fecha nueva, y la original solo la primera vez. CU-12 RF-34 y RF-35: cada postergación queda en
+	// el historial, y la original es la anterior de la primera
 	@Test
 	void postergarGuardaLaPrimeraFechaOriginal() {
 		Evento activo = enEstado(EstadoEvento.ACTIVO);
 		activo.activar();
+		assertThat(activo.getFechaOriginal()).isNull();
 
-		activo.postergar(LocalDate.of(2026, 11, 1));
+		activo.postergar(LocalDate.of(2026, 11, 1), 7L, LocalDateTime.of(2026, 9, 1, 8, 0));
 
 		assertThat(activo.getEstado()).isEqualTo(EstadoEvento.POSTERGADO);
 		assertThat(activo.getFecha()).isEqualTo(LocalDate.of(2026, 11, 1));
@@ -50,10 +55,19 @@ class EventoEstadoTest {
 		assertThat(activo.getHoraInicio()).isEqualTo(LocalTime.of(22, 0));
 		assertThat(activo.isVentaAbierta()).isTrue();
 
-		activo.postergar(LocalDate.of(2026, 12, 1));
+		activo.postergar(LocalDate.of(2026, 12, 1), 8L, LocalDateTime.of(2026, 9, 2, 9, 30));
 
 		assertThat(activo.getFechaOriginal()).isEqualTo(FECHA);
 		assertThat(activo.getFecha()).isEqualTo(LocalDate.of(2026, 12, 1));
+		assertThat(activo.getPostergaciones())
+				.extracting(Postergacion::getFechaAnterior, Postergacion::getFechaNueva, Postergacion::getIdUsuario,
+						Postergacion::getFechaHora)
+				.containsExactly(
+						org.assertj.core.groups.Tuple.tuple(FECHA, LocalDate.of(2026, 11, 1), 7L,
+								LocalDateTime.of(2026, 9, 1, 8, 0)),
+						org.assertj.core.groups.Tuple.tuple(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 12, 1), 8L,
+								LocalDateTime.of(2026, 9, 2, 9, 30)));
+		assertThat(activo.getPostergaciones()).allSatisfy(p -> assertThat(p.getEvento()).isSameAs(activo));
 	}
 
 	// RF-14: cancelar cierra la venta

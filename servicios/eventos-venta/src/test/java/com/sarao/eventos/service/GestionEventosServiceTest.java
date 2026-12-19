@@ -1,11 +1,16 @@
 package com.sarao.eventos.service;
 
+import static com.sarao.eventos.DatosDePrueba.concierto;
+import static com.sarao.eventos.DatosDePrueba.lugar;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 
 import java.time.Clock;
@@ -29,12 +34,15 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import com.sarao.eventos.dto.EventoRequest;
 import com.sarao.eventos.entity.EstadoEvento;
+import com.sarao.eventos.entity.CategoriaEvento;
 import com.sarao.eventos.entity.Evento;
+import com.sarao.eventos.entity.Lugar;
 import com.sarao.eventos.exception.CamposInvalidosException;
 import com.sarao.eventos.exception.CamposInvalidosException.CampoInvalido;
 import com.sarao.eventos.exception.EventoCanceladoException;
 import com.sarao.eventos.exception.EventoNoEncontradoException;
 import com.sarao.eventos.exception.FechaNoModificableException;
+import com.sarao.eventos.repository.CategoriaEventoRepository;
 import com.sarao.eventos.repository.EventoRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -51,17 +59,28 @@ class GestionEventosServiceTest {
 	@Mock
 	private AlmacenImagenes almacenImagenes;
 
+	@Mock
+	private CategoriaEventoRepository categoriaRepository;
+
+	@Mock
+	private Lugares lugares;
+
 	private GestionEventosService servicio;
 
 	private final Long admin = 1L;
 
 	@BeforeEach
 	void crearServicio() {
-		servicio = new GestionEventosService(eventoRepository, almacenImagenes, RELOJ);
+		servicio = new GestionEventosService(eventoRepository, categoriaRepository, lugares, almacenImagenes, RELOJ);
+		lenient().when(categoriaRepository.findById(1L)).thenReturn(Optional.of(CONCIERTO));
+		lenient().when(lugares.resolver(anyString(), any(), any()))
+				.thenAnswer(invocacion -> lugar(invocacion.getArgument(0)));
 	}
 
+	private static final CategoriaEvento CONCIERTO = concierto();
+
 	static EventoRequest solicitud(LocalDate fecha, LocalTime inicio, LocalTime fin) {
-		return new EventoRequest("Noche de jazz", "Cuarteto", fecha, inicio, fin, "Teatro Municipal", 18, 4);
+		return new EventoRequest("Noche de jazz", "Cuarteto", fecha, inicio, fin, "Teatro Municipal", 18, 4, 1L, null, null);
 	}
 
 	static EventoRequest valida() {
@@ -70,7 +89,7 @@ class GestionEventosServiceTest {
 
 	private Evento existente(EstadoEvento estado, LocalDate fecha) {
 		Evento evento = Evento.registrar(admin, "Noche de jazz", null, fecha, LocalTime.of(22, 0), LocalTime.of(3, 0),
-				"Teatro Municipal", null, null);
+				lugar("Teatro Municipal"), concierto(), null, null);
 		ReflectionTestUtils.setField(evento, "idEvento", 5L);
 		ReflectionTestUtils.setField(evento, "estado", estado);
 		given(eventoRepository.findConBloqueoByIdEvento(5L)).willReturn(Optional.of(evento));
@@ -184,12 +203,12 @@ class GestionEventosServiceTest {
 		Evento evento = existente(EstadoEvento.BORRADOR, LocalDate.of(2026, 10, 4));
 
 		servicio.modificar(5L, new EventoRequest("Jazz al aire libre", "Otra", LocalDate.of(2026, 11, 1),
-				LocalTime.of(19, 0), LocalTime.of(23, 0), "Parque Urbano", 16, 2));
+				LocalTime.of(19, 0), LocalTime.of(23, 0), "Parque Urbano", 16, 2, 1L, null, null));
 
 		assertThat(evento.getNombre()).isEqualTo("Jazz al aire libre");
 		assertThat(evento.getFecha()).isEqualTo(LocalDate.of(2026, 11, 1));
 		assertThat(evento.getHoraInicio()).isEqualTo(LocalTime.of(19, 0));
-		assertThat(evento.getLugar()).isEqualTo("Parque Urbano");
+		assertThat(evento.getLugar().getNombre()).isEqualTo("Parque Urbano");
 		assertThat(evento.getRestriccionEdad()).isEqualTo(16);
 		assertThat(evento.getLimiteCompra()).isEqualTo(2);
 	}
@@ -200,7 +219,7 @@ class GestionEventosServiceTest {
 		Evento evento = existente(EstadoEvento.ACTIVO, LocalDate.of(2026, 10, 4));
 
 		servicio.modificar(5L, new EventoRequest("Noche de jazz", "Nueva descripción", LocalDate.of(2026, 10, 4),
-				LocalTime.of(22, 0), LocalTime.of(3, 0), "Teatro Municipal", null, 6));
+				LocalTime.of(22, 0), LocalTime.of(3, 0), "Teatro Municipal", null, 6, 1L, null, null));
 
 		assertThat(evento.getDescripcion()).isEqualTo("Nueva descripción");
 		assertThat(evento.getLimiteCompra()).isEqualTo(6);
@@ -244,7 +263,7 @@ class GestionEventosServiceTest {
 		Evento evento = existente(EstadoEvento.BORRADOR, HOY.minusDays(2));
 
 		servicio.modificar(5L, new EventoRequest("Nombre corregido", null, HOY.minusDays(2), LocalTime.of(22, 0),
-				LocalTime.of(3, 0), "Teatro Municipal", null, null));
+				LocalTime.of(3, 0), "Teatro Municipal", null, null, 1L, null, null));
 
 		assertThat(evento.getNombre()).isEqualTo("Nombre corregido");
 	}
@@ -281,5 +300,51 @@ class GestionEventosServiceTest {
 		assertThat(evento.isVentaAbierta()).isTrue();
 		assertThat(evento.getIdCreador()).isEqualTo(admin);
 		then(eventoRepository).should(never()).save(eq(evento));
+	}
+
+	// --- Lugar y categoría (HU-26) ---
+
+	// CU-10 RF-30: la categoría es una de la lista fija; si no existe se informa junto con los demás campos
+	@Test
+	void registrarConUnaCategoriaQueNoExisteEs400() {
+		given(categoriaRepository.findById(99L)).willReturn(Optional.empty());
+
+		assertThatThrownBy(() -> servicio.registrar(1L, new EventoRequest("Noche de jazz", null, HOY.minusDays(1),
+				LocalTime.of(20, 0), LocalTime.of(23, 0), "Teatro Municipal", null, null, 99L, null, null)))
+				.isInstanceOfSatisfying(CamposInvalidosException.class,
+						error -> assertThat(error.getErrores()).extracting(CampoInvalido::campo)
+								.containsExactly("idCategoria", "fecha"));
+		then(eventoRepository).should(never()).save(any());
+		// El lugar no se crea si el evento no es válido
+		then(lugares).shouldHaveNoInteractions();
+	}
+
+	// CU-10 RF-30 y RF-31: el evento queda con la categoría elegida y el lugar que resuelve Lugares, al que llegan la
+	// dirección y la capacidad para un lugar nuevo (RF-32)
+	@Test
+	void registrarAsociaLaCategoriaYElLugar() {
+		given(eventoRepository.save(any())).willAnswer(invocacion -> invocacion.getArgument(0));
+		Lugar teatro = Lugar.nuevo("Teatro Municipal", "Calle Sucre 10", 800);
+		given(lugares.resolver("  teatro municipal ", "Calle Sucre 10", 800)).willReturn(teatro);
+
+		Evento registrado = servicio.registrar(1L, new EventoRequest("Noche de jazz", null, HOY, LocalTime.of(20, 0),
+				LocalTime.of(23, 0), "  teatro municipal ", null, null, 1L, "Calle Sucre 10", 800));
+
+		assertThat(registrado.getCategoria()).isSameAs(CONCIERTO);
+		assertThat(registrado.getLugar()).isSameAs(teatro);
+	}
+
+	// CU-10 RF-31: modificar también resuelve el lugar y cambia la categoría
+	@Test
+	void modificarCambiaElLugarYLaCategoria() {
+		Evento evento = existente(EstadoEvento.ACTIVO, LocalDate.of(2026, 10, 4));
+		CategoriaEvento teatro = CategoriaEvento.de("Teatro");
+		given(categoriaRepository.findById(2L)).willReturn(Optional.of(teatro));
+
+		servicio.modificar(5L, new EventoRequest("Noche de jazz", null, LocalDate.of(2026, 10, 4),
+				LocalTime.of(22, 0), LocalTime.of(3, 0), "Parque Urbano", null, null, 2L, null, null));
+
+		assertThat(evento.getLugar().getNombre()).isEqualTo("Parque Urbano");
+		assertThat(evento.getCategoria()).isSameAs(teatro);
 	}
 }

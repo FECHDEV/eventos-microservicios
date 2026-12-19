@@ -22,7 +22,7 @@ public record ReservaResponse(Long idReserva, Long idEvento, String nombreEvento
 		Evento evento = detalle.evento();
 		LocalDateTime ahora = detalle.consultadaEn();
 		return new ReservaResponse(reserva.getIdReserva(), evento.getIdEvento(), evento.getNombre(), evento.getFecha(),
-				evento.getHoraInicio(), evento.getHoraFin(), evento.getLugar(), detalle.tipo().getIdTipoEntrada(),
+				evento.getHoraInicio(), evento.getHoraFin(), evento.getLugar().getNombre(), detalle.tipo().getIdTipoEntrada(),
 				detalle.tipo().getNombre(), reserva.getCantidad(), reserva.getPrecioUnitario(), reserva.total(),
 				reserva.getFechaExpiracion(), reserva.segundosRestantes(ahora), reserva.estadoAl(ahora));
 	}

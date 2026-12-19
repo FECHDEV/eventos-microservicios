@@ -1,5 +1,8 @@
 package com.sarao.eventos.entity;
 
+import static com.sarao.eventos.DatosDePrueba.concierto;
+import static com.sarao.eventos.DatosDePrueba.lugar;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -14,7 +17,7 @@ class ReglasDeCompraTest {
 
 	private Evento evento(Integer restriccionEdad, Integer limiteCompra) {
 		return Evento.registrar(1L, "Noche de jazz", null, LocalDate.of(2026, 10, 4), LocalTime.of(22, 0),
-				LocalTime.of(3, 0), "Teatro Municipal", restriccionEdad, limiteCompra);
+				LocalTime.of(3, 0), lugar("Teatro Municipal"), concierto(), restriccionEdad, limiteCompra);
 	}
 
 	// --- Disponibilidad (paso 2) ---
@@ -67,7 +70,7 @@ class ReglasDeCompraTest {
 	void unPostergadoUsaLaFechaNueva() {
 		Evento jazz = evento(18, null);
 		jazz.activar();
-		jazz.postergar(LocalDate.of(2026, 10, 10));
+		jazz.postergar(LocalDate.of(2026, 10, 10), 1L, java.time.LocalDateTime.of(2026, 9, 1, 8, 0));
 
 		assertThat(jazz.verificarRestriccionEdad(LocalDate.of(2008, 10, 8))).isTrue();
 	}

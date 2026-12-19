@@ -13,10 +13,12 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.sarao.eventos.entity.CategoriaEvento;
 import com.sarao.eventos.entity.Evento;
 import com.sarao.eventos.exception.CamposInvalidosException;
 import com.sarao.eventos.exception.CamposInvalidosException.CampoInvalido;
 import com.sarao.eventos.exception.EventoNoEncontradoException;
+import com.sarao.eventos.repository.CategoriaEventoRepository;
 import com.sarao.eventos.repository.EventoRepository;
 import com.sarao.eventos.repository.TipoEntradaRepository;
 import lombok.RequiredArgsConstructor;
@@ -34,13 +36,16 @@ public class CatalogoService {
 	private static final LocalDate FECHA_MINIMA = LocalDate.of(1000, 1, 1);
 
 	private final EventoRepository eventoRepository;
+	private final CategoriaEventoRepository categoriaRepository;
 	private final TipoEntradaRepository tipoEntradaRepository;
 	private final AlmacenImagenes almacenImagenes;
 	private final LiberacionDeReservas liberacionDeReservas;
 	private final Clock clock;
 
 	@Transactional(readOnly = true)
-	public Page<Evento> buscar(String texto, LocalDate desde, LocalDate hasta, int pagina, int tamano) {
+	// Una categoría que no existe no trae eventos (RF-22)
+	public Page<Evento> buscar(String texto, LocalDate desde, LocalDate hasta, Long idCategoria, int pagina,
+			int tamano) {
 		String limpio = texto == null ? "" : texto.strip();
 		validar(limpio, desde, hasta);
 		LocalDateTime ahora = LocalDateTime.now(clock);
@@ -49,7 +54,13 @@ public class CatalogoService {
 		PageRequest paginacion = PageRequest.of(Math.min(Math.max(pagina, 0), Integer.MAX_VALUE / tamanoValido),
 				tamanoValido, ORDEN);
 		return eventoRepository.buscarEnElCatalogo(Evento.ESTADOS_EN_CATALOGO, ahora.toLocalDate(), ahora.toLocalDate().minusDays(1),
-				ahora.toLocalTime(), limpio.isEmpty() ? null : patron(limpio), desde, hasta, paginacion);
+				ahora.toLocalTime(), limpio.isEmpty() ? null : patron(limpio), desde, hasta, idCategoria, paginacion);
+	}
+
+	// CU-05 RF-21: la lista fija, para el filtro del catálogo y el formulario del evento
+	@Transactional(readOnly = true)
+	public List<CategoriaEvento> categorias() {
+		return categoriaRepository.findAllByOrderByNombreAsc();
 	}
 
 	// Escribe: libera las reservas vencidas del evento antes de leer si sus tipos quedan disponibles (CU-06 RF-17 y

@@ -1,5 +1,8 @@
 package com.sarao.eventos.controller;
 
+import static com.sarao.eventos.DatosDePrueba.concierto;
+import static com.sarao.eventos.DatosDePrueba.lugar;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
@@ -64,7 +67,7 @@ class EntradasControllerTest {
 	@BeforeEach
 	void preparar() {
 		Evento jazz = Evento.registrar(1L, "Noche de jazz", null, LocalDate.of(2026, 10, 4), LocalTime.of(22, 0),
-				LocalTime.of(3, 0), "Teatro Municipal", null, null);
+				LocalTime.of(3, 0), lugar("Teatro Municipal"), concierto(), null, null);
 		ReflectionTestUtils.setField(jazz, "idEvento", 5L);
 		jazz.activar();
 		TipoEntrada general = TipoEntrada.registrar(jazz, "General", new BigDecimal("50"), 100);

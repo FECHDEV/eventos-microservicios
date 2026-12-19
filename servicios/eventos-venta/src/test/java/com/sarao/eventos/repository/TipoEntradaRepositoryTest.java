@@ -1,5 +1,10 @@
 package com.sarao.eventos.repository;
 
+import static com.sarao.eventos.DatosDePrueba.concierto;
+import static com.sarao.eventos.DatosDePrueba.lugar;
+
+import static com.sarao.eventos.DatosDePrueba.persistir;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -36,13 +41,13 @@ class TipoEntradaRepositoryTest {
 
 	@BeforeEach
 	void crearEventos() {
-		jazz = em.persist(evento("Noche de jazz"));
-		feria = em.persist(evento("Feria del libro"));
+		jazz = persistir(em, evento("Noche de jazz"));
+		feria = persistir(em, evento("Feria del libro"));
 	}
 
 	private static Evento evento(String nombre) {
 		return Evento.registrar(1L, nombre, null, LocalDate.of(2026, 10, 4), LocalTime.of(20, 0),
-				LocalTime.of(23, 0), "Teatro Municipal", null, null);
+				LocalTime.of(23, 0), lugar("Teatro Municipal"), concierto(), null, null);
 	}
 
 	private TipoEntrada guardado(Evento evento, String nombre) {

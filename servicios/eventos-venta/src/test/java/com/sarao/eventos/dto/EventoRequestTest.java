@@ -33,7 +33,7 @@ class EventoRequestTest {
 
 	private static EventoRequest valido() {
 		return new EventoRequest("Noche de jazz", "Cuarteto en vivo", LocalDate.of(2026, 10, 4), LocalTime.of(22, 0),
-				LocalTime.of(3, 0), "Teatro Municipal", 18, 4);
+				LocalTime.of(3, 0), "Teatro Municipal", 18, 4, 1L, null, null);
 	}
 
 	private static Set<String> camposInvalidos(EventoRequest solicitud) {
@@ -49,7 +49,7 @@ class EventoRequestTest {
 	// RF-8: obligatorios, y un texto de solo espacios cuenta como vacío
 	@Test
 	void faltanLosObligatorios() {
-		EventoRequest vacio = new EventoRequest("  ", null, null, null, null, " ", null, null);
+		EventoRequest vacio = new EventoRequest("  ", null, null, null, null, " ", null, null, 1L, null, null);
 
 		assertThat(camposInvalidos(vacio)).containsExactlyInAnyOrder("nombre", "fecha", "horaInicio", "horaFin", "lugar");
 	}
@@ -58,7 +58,7 @@ class EventoRequestTest {
 	@Test
 	void losOpcionalesPuedenFaltar() {
 		EventoRequest sinOpcionales = new EventoRequest("Feria", null, LocalDate.of(2026, 10, 12), LocalTime.of(10, 0),
-				LocalTime.of(12, 0), "Fexpocruz", null, null);
+				LocalTime.of(12, 0), "Fexpocruz", null, null, 1L, null, null);
 
 		assertThat(camposInvalidos(sinOpcionales)).isEmpty();
 	}
@@ -67,9 +67,9 @@ class EventoRequestTest {
 	@Test
 	void respetaLosLargosDeLaTabla() {
 		EventoRequest largo = new EventoRequest("n".repeat(151), null, LocalDate.of(2026, 10, 12), LocalTime.of(10, 0),
-				LocalTime.of(12, 0), "l".repeat(201), null, null);
+				LocalTime.of(12, 0), "l".repeat(201), null, null, 1L, null, null);
 		EventoRequest justo = new EventoRequest("n".repeat(150), null, LocalDate.of(2026, 10, 12), LocalTime.of(10, 0),
-				LocalTime.of(12, 0), "l".repeat(200), null, null);
+				LocalTime.of(12, 0), "l".repeat(200), null, null, 1L, null, null);
 
 		assertThat(camposInvalidos(largo)).containsExactlyInAnyOrder("nombre", "lugar");
 		assertThat(camposInvalidos(justo)).isEmpty();
@@ -79,9 +79,9 @@ class EventoRequestTest {
 	@Test
 	void laDescripcionAdmiteLoQueEntraEnUnTexto() {
 		EventoRequest limite = new EventoRequest("Feria", "a".repeat(65_535), LocalDate.of(2026, 10, 12),
-				LocalTime.of(10, 0), LocalTime.of(12, 0), "Fexpocruz", null, null);
+				LocalTime.of(10, 0), LocalTime.of(12, 0), "Fexpocruz", null, null, 1L, null, null);
 		EventoRequest pasado = new EventoRequest("Feria", "ñ".repeat(32_768), LocalDate.of(2026, 10, 12),
-				LocalTime.of(10, 0), LocalTime.of(12, 0), "Fexpocruz", null, null);
+				LocalTime.of(10, 0), LocalTime.of(12, 0), "Fexpocruz", null, null, 1L, null, null);
 
 		assertThat(camposInvalidos(limite)).isEmpty();
 		assertThat(camposInvalidos(pasado)).containsExactly("descripcion");
@@ -98,6 +98,6 @@ class EventoRequestTest {
 
 	private static EventoRequest conEdadYLimite(Integer edad, Integer limite) {
 		return new EventoRequest("Feria", null, LocalDate.of(2026, 10, 12), LocalTime.of(10, 0), LocalTime.of(12, 0),
-				"Fexpocruz", edad, limite);
+				"Fexpocruz", edad, limite, 1L, null, null);
 	}
 }

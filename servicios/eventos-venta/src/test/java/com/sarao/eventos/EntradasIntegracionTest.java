@@ -90,7 +90,7 @@ class EntradasIntegracionTest {
 	void preparar() throws Exception {
 		given(consultaDeClientes.fechaNacimiento(any())).willReturn(LocalDate.of(2000, 5, 20));
 		idEvento = idDe(post("/api/eventos", """
-				{"nombre":"Noche de jazz","fecha":"%s","horaInicio":"20:00","horaFin":"23:00","lugar":"Teatro","limiteCompra":3}
+				{"nombre":"Noche de jazz","fecha":"%s","horaInicio":"20:00","horaFin":"23:00","lugar":"Teatro","idCategoria":1,"limiteCompra":3}
 				""".formatted(HOY.plusDays(5))), "idEvento");
 		idTipo = idDe(post("/api/eventos/" + idEvento + "/tipos-entrada",
 				"{\"nombre\":\"General\",\"precio\":50.00,\"cantidadTotal\":10}"), "idTipoEntrada");
@@ -106,6 +106,7 @@ class EntradasIntegracionTest {
 		jdbc.update("DELETE FROM entrada");
 		jdbc.update("DELETE FROM reserva");
 		jdbc.update("DELETE FROM tipo_entrada");
+		jdbc.update("DELETE FROM postergacion");
 		jdbc.update("DELETE FROM evento");
 	}
 

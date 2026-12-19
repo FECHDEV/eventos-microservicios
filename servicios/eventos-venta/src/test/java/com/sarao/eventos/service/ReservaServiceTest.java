@@ -1,5 +1,8 @@
 package com.sarao.eventos.service;
 
+import static com.sarao.eventos.DatosDePrueba.concierto;
+import static com.sarao.eventos.DatosDePrueba.lugar;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -80,7 +83,7 @@ class ReservaServiceTest {
 	// Activo el 04/10 de 22:00 a 03:00, id 5
 	private Evento evento(Integer restriccionEdad, Integer limiteCompra) {
 		Evento evento = Evento.registrar(1L, "Noche de jazz", null, DIA_DEL_EVENTO, LocalTime.of(22, 0),
-				LocalTime.of(3, 0), "Teatro Municipal", restriccionEdad, limiteCompra);
+				LocalTime.of(3, 0), lugar("Teatro Municipal"), concierto(), restriccionEdad, limiteCompra);
 		ReflectionTestUtils.setField(evento, "idEvento", 5L);
 		evento.activar();
 		given(tipoEntradaRepository.idEventoDe(3L)).willReturn(Optional.of(5L));
@@ -156,7 +159,7 @@ class ReservaServiceTest {
 	@Test
 	void unPostergadoTambienVende() {
 		Evento jazz = evento(null, null);
-		jazz.postergar(LocalDate.of(2026, 11, 1));
+		jazz.postergar(LocalDate.of(2026, 11, 1), 1L, java.time.LocalDateTime.of(2026, 9, 1, 8, 0));
 		general(jazz, 10);
 		guardarDevuelveLoMismo();
 
@@ -299,7 +302,7 @@ class ReservaServiceTest {
 	@Test
 	void consultarLiberaAntesDeLeerYDevuelveElDetalle() {
 		Evento jazz = Evento.registrar(1L, "Noche de jazz", null, DIA_DEL_EVENTO, LocalTime.of(22, 0),
-				LocalTime.of(3, 0), "Teatro Municipal", null, null);
+				LocalTime.of(3, 0), lugar("Teatro Municipal"), concierto(), null, null);
 		TipoEntrada general = TipoEntrada.registrar(jazz, "General", new BigDecimal("50"), 100);
 		Reserva reserva = Reserva.crear(7L, general, 2, AHORA.minusMinutes(3));
 		given(reservaRepository.idEventoDeLaReserva(40L, 7L)).willReturn(Optional.of(5L));

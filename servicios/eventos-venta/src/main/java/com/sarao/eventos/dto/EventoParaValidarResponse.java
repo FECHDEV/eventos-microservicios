@@ -11,6 +11,6 @@ public record EventoParaValidarResponse(Long idEvento, String nombre, LocalDate 
 
 	public static EventoParaValidarResponse from(Evento evento) {
 		return new EventoParaValidarResponse(evento.getIdEvento(), evento.getNombre(), evento.getFecha(),
-				evento.getHoraInicio(), evento.getHoraFin(), evento.getLugar());
+				evento.getHoraInicio(), evento.getHoraFin(), evento.getLugar().getNombre());
 	}
 }

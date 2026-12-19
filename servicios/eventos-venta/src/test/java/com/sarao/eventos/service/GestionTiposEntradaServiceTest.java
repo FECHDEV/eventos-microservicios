@@ -1,5 +1,8 @@
 package com.sarao.eventos.service;
 
+import static com.sarao.eventos.DatosDePrueba.concierto;
+import static com.sarao.eventos.DatosDePrueba.lugar;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -72,7 +75,7 @@ class GestionTiposEntradaServiceTest {
 
 	private Evento evento(EstadoEvento estado) {
 		Evento evento = Evento.registrar(admin, "Noche de jazz", null, LocalDate.of(2026, 10, 4), LocalTime.of(22, 0),
-				LocalTime.of(3, 0), "Teatro Municipal", null, null);
+				LocalTime.of(3, 0), lugar("Teatro Municipal"), concierto(), null, null);
 		ReflectionTestUtils.setField(evento, "idEvento", 5L);
 		ReflectionTestUtils.setField(evento, "estado", estado);
 		given(eventoRepository.findConBloqueoByIdEvento(5L)).willReturn(Optional.of(evento));
@@ -98,7 +101,7 @@ class GestionTiposEntradaServiceTest {
 	@Test
 	void listarDevuelveLosTiposDelEvento() {
 		Evento evento = Evento.registrar(admin, "Noche de jazz", null, LocalDate.of(2026, 10, 4), LocalTime.of(22, 0),
-				LocalTime.of(3, 0), "Teatro Municipal", null, null);
+				LocalTime.of(3, 0), lugar("Teatro Municipal"), concierto(), null, null);
 		List<TipoEntrada> tipos = List.of(TipoEntrada.registrar(evento, "General", new BigDecimal("50"), 100));
 		given(eventoRepository.existsById(5L)).willReturn(true);
 		given(tipoEntradaRepository.findByEvento_IdEventoOrderByIdTipoEntrada(5L)).willReturn(tipos);

@@ -4,22 +4,35 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.Period;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
+import org.hibernate.annotations.BatchSize;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-// Tabla evento (modelo-diseno-y-datos.md 2.2), más la columna imagen (decisiones.md → Imagen del evento)
+// Tabla evento (modelo-diseno-y-datos.md 2.2), más la columna imagen (decisiones.md → Imagen del evento). Desde HU-26
+// el lugar, la categoría y las postergaciones son tablas propias (decisiones.md → evento se separa en lugar,
+// categoria_evento y postergacion)
 @Entity
 @Table(name = "evento")
 @Getter
@@ -49,9 +62,6 @@ public class Evento {
 	@Column(nullable = false)
 	private LocalDate fecha;
 
-	@Column(name = "fecha_original")
-	private LocalDate fechaOriginal;
-
 	@Column(name = "hora_inicio", nullable = false)
 	private LocalTime horaInicio;
 
@@ -59,8 +69,15 @@ public class Evento {
 	@Column(name = "hora_fin", nullable = false)
 	private LocalTime horaFin;
 
-	@Column(nullable = false, length = 200)
-	private String lugar;
+	// EAGER: los DTO se arman fuera de la transacción. Las consultas lo cargan aparte y por lotes (@BatchSize en Lugar),
+	// así una consulta con bloqueo no bloquea también la fila del lugar
+	@ManyToOne(fetch = FetchType.EAGER, optional = false)
+	@JoinColumn(name = "id_lugar", nullable = false)
+	private Lugar lugar;
+
+	@ManyToOne(fetch = FetchType.EAGER, optional = false)
+	@JoinColumn(name = "id_categoria", nullable = false)
+	private CategoriaEvento categoria;
 
 	// null: sin restricción de edad (CU-10 FA-03)
 	@Column(name = "restriccion_edad")
@@ -81,24 +98,34 @@ public class Evento {
 	@Column(length = 100)
 	private String imagen;
 
+	// CU-12 RF-34 a RF-36. EAGER y por lotes: una página de eventos trae todas sus postergaciones en una consulta
+	// (CU-05 RF-24). Se guardan en cascada al postergar, en la misma transacción
+	@OneToMany(mappedBy = "evento", cascade = CascadeType.PERSIST, fetch = FetchType.EAGER)
+	@OrderBy("idPostergacion ASC")
+	@BatchSize(size = 50)
+	private List<Postergacion> postergaciones = new ArrayList<>();
+
 	public static Evento registrar(Long idCreador, String nombre, String descripcion, LocalDate fecha,
-			LocalTime horaInicio, LocalTime horaFin, String lugar, Integer restriccionEdad, Integer limiteCompra) {
+			LocalTime horaInicio, LocalTime horaFin, Lugar lugar, CategoriaEvento categoria, Integer restriccionEdad,
+			Integer limiteCompra) {
 		Evento evento = new Evento();
 		evento.idCreador = Objects.requireNonNull(idCreador);
 		evento.estado = EstadoEvento.BORRADOR;
 		evento.ventaAbierta = false;
-		evento.actualizar(nombre, descripcion, fecha, horaInicio, horaFin, lugar, restriccionEdad, limiteCompra);
+		evento.actualizar(nombre, descripcion, fecha, horaInicio, horaFin, lugar, categoria, restriccionEdad,
+				limiteCompra);
 		return evento;
 	}
 
 	public void actualizar(String nombre, String descripcion, LocalDate fecha, LocalTime horaInicio,
-			LocalTime horaFin, String lugar, Integer restriccionEdad, Integer limiteCompra) {
+			LocalTime horaFin, Lugar lugar, CategoriaEvento categoria, Integer restriccionEdad, Integer limiteCompra) {
 		this.nombre = Objects.requireNonNull(nombre);
 		this.descripcion = descripcion == null || descripcion.isBlank() ? null : descripcion;
 		this.fecha = Objects.requireNonNull(fecha);
 		this.horaInicio = Objects.requireNonNull(horaInicio);
 		this.horaFin = Objects.requireNonNull(horaFin);
 		this.lugar = Objects.requireNonNull(lugar);
+		this.categoria = Objects.requireNonNull(categoria);
 		this.restriccionEdad = restriccionEdad;
 		this.limiteCompra = limiteCompra;
 	}
@@ -118,13 +145,21 @@ public class Evento {
 		ventaAbierta = true;
 	}
 
-	// La fecha anterior se guarda solo la primera vez: fecha_original es la fecha con la que se vendió
-	public void postergar(LocalDate nuevaFecha) {
-		if (fechaOriginal == null) {
-			fechaOriginal = fecha;
-		}
-		fecha = Objects.requireNonNull(nuevaFecha);
+	// CU-12 RF-34: cada postergación queda en el historial, con quién y cuándo
+	public void postergar(LocalDate nuevaFecha, Long idUsuario, LocalDateTime ahora) {
+		Objects.requireNonNull(nuevaFecha);
+		postergaciones.add(Postergacion.de(this, fecha, nuevaFecha, idUsuario, ahora));
+		fecha = nuevaFecha;
 		estado = EstadoEvento.POSTERGADO;
+	}
+
+	// CU-12 RF-35: la fecha con la que se vendió, la anterior de la primera postergación. null si nunca se postergó
+	public LocalDate getFechaOriginal() {
+		return postergaciones.isEmpty() ? null : postergaciones.getFirst().getFechaAnterior();
+	}
+
+	public List<Postergacion> getPostergaciones() {
+		return Collections.unmodifiableList(postergaciones);
 	}
 
 	public void cancelar() {

@@ -1,5 +1,8 @@
 package com.sarao.eventos.controller;
 
+import static com.sarao.eventos.DatosDePrueba.concierto;
+import static com.sarao.eventos.DatosDePrueba.lugar;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -57,7 +60,7 @@ class EventosControllerTest {
 	private static final LocalDateTime REGISTRO = LocalDateTime.of(2026, 9, 1, 8, 0);
 	private static final String NOCHE_DE_JAZZ = """
 			{"nombre":"Noche de jazz","descripcion":"Cuarteto","fecha":"2026-10-04","horaInicio":"22:00",
-			"horaFin":"03:00","lugar":"Teatro Municipal","restriccionEdad":18,"limiteCompra":4}
+			"horaFin":"03:00","lugar":"Teatro Municipal","idCategoria":1,"restriccionEdad":18,"limiteCompra":4}
 			""";
 	private static final byte[] PNG = { (byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13 };
 
@@ -74,7 +77,7 @@ class EventosControllerTest {
 	@BeforeEach
 	void preparar() {
 		jazz = Evento.registrar(1L, "Noche de jazz", "Cuarteto", LocalDate.of(2026, 10, 4), LocalTime.of(22, 0),
-				LocalTime.of(3, 0), "Teatro Municipal", 18, 4);
+				LocalTime.of(3, 0), lugar("Teatro Municipal"), concierto(), 18, 4);
 		ReflectionTestUtils.setField(jazz, "idEvento", 5L);
 	}
 
@@ -170,6 +173,31 @@ class EventosControllerTest {
 		assertThat(resultado).bodyJson().extractingPath("$.restriccionEdad").isEqualTo(18);
 		assertThat(resultado).bodyJson().extractingPath("$.limiteCompra").isEqualTo(4);
 		assertThat(resultado).bodyJson().extractingPath("$.fechaOriginal").isNull();
+		// CU-10 RF-36: el lugar por su nombre y la categoría
+		assertThat(resultado).bodyJson().extractingPath("$.lugar").isEqualTo("Teatro Municipal");
+		assertThat(resultado).bodyJson().extractingPath("$.categoria").isEqualTo("Concierto");
+		assertThat(resultado).bodyJson().extractingPath("$.postergaciones").asArray().isEmpty();
+	}
+
+	// CU-12 RF-35 y RF-36: la ficha trae el historial de postergaciones, del más antiguo al más reciente
+	@Test
+	void laFichaMuestraElHistorialDePostergaciones() {
+		jazz.activar();
+		jazz.postergar(LocalDate.of(2026, 11, 1), 7L, LocalDateTime.of(2026, 9, 2, 10, 15));
+		jazz.postergar(LocalDate.of(2026, 12, 6), 8L, LocalDateTime.of(2026, 9, 20, 18, 0));
+		given(gestionEventosService.obtener(5L)).willReturn(jazz);
+
+		MvcTestResult resultado = mvc.get().uri(EVENTOS + "/5").with(admin).exchange();
+
+		assertThat(resultado).hasStatusOk();
+		assertThat(resultado).bodyJson().extractingPath("$.fechaOriginal").isEqualTo("2026-10-04");
+		assertThat(resultado).bodyJson().extractingPath("$.postergaciones[*].fechaAnterior").asArray()
+				.containsExactly("2026-10-04", "2026-11-01");
+		assertThat(resultado).bodyJson().extractingPath("$.postergaciones[*].fechaNueva").asArray()
+				.containsExactly("2026-11-01", "2026-12-06");
+		assertThat(resultado).bodyJson().extractingPath("$.postergaciones[0].fechaHora")
+				.isEqualTo("2026-09-02T10:15:00");
+		assertThat(resultado).bodyJson().extractingPath("$.postergaciones[1].idUsuario").isEqualTo(8);
 	}
 
 	@Test
@@ -194,10 +222,10 @@ class EventosControllerTest {
 		assertThat(resultado).hasStatus(HttpStatus.CREATED);
 		assertThat(resultado).bodyJson().extractingPath("$.idEvento").isEqualTo(5);
 		then(gestionEventosService).should().registrar(1L, new EventoRequest("Noche de jazz", "Cuarteto",
-				LocalDate.of(2026, 10, 4), LocalTime.of(22, 0), LocalTime.of(3, 0), "Teatro Municipal", 18, 4));
+				LocalDate.of(2026, 10, 4), LocalTime.of(22, 0), LocalTime.of(3, 0), "Teatro Municipal", 18, 4, 1L, null, null));
 	}
 
-	// RF-8: todos los campos a corregir, con el formato de CU-01
+	// RF-8: todos los campos a corregir, con el formato de CU-01. CU-10 RF-30: la categoría es obligatoria
 	@Test
 	void registrarSinDatosIndicaLosCampos() {
 		MvcTestResult resultado = registrar("{\"restriccionEdad\":0}", admin);
@@ -205,7 +233,19 @@ class EventosControllerTest {
 		assertThat(resultado).hasStatus(HttpStatus.BAD_REQUEST);
 		assertThat(resultado).bodyJson().extractingPath("$.codigo").isEqualTo("DATOS_INVALIDOS");
 		assertThat(resultado).bodyJson().extractingPath("$.errores[*].campo").asArray().containsExactlyInAnyOrder(
-				"nombre", "fecha", "horaInicio", "horaFin", "lugar", "restriccionEdad");
+				"nombre", "fecha", "horaInicio", "horaFin", "lugar", "restriccionEdad", "idCategoria");
+		then(gestionEventosService).shouldHaveNoInteractions();
+	}
+
+	// CU-10 RF-32: la capacidad de un lugar nuevo, si se indica, es mayor que 0; la dirección admite hasta 200
+	@Test
+	void unaCapacidadDeLugarNoPositivaEsDatosInvalidos() {
+		MvcTestResult resultado = registrar(NOCHE_DE_JAZZ.replace("\"limiteCompra\":4",
+				"\"limiteCompra\":4,\"capacidadLugar\":0,\"direccionLugar\":\"" + "d".repeat(201) + "\""), admin);
+
+		assertThat(resultado).hasStatus(HttpStatus.BAD_REQUEST);
+		assertThat(resultado).bodyJson().extractingPath("$.errores[*].campo").asArray()
+				.containsExactlyInAnyOrder("capacidadLugar", "direccionLugar");
 		then(gestionEventosService).shouldHaveNoInteractions();
 	}
 
@@ -238,7 +278,7 @@ class EventosControllerTest {
 
 		assertThat(modificar(NOCHE_DE_JAZZ.replace("{", "{\"estado\":\"ACTIVO\",\"ventaAbierta\":true,"))).hasStatusOk();
 		then(gestionEventosService).should().modificar(5L, new EventoRequest("Noche de jazz", "Cuarteto",
-				LocalDate.of(2026, 10, 4), LocalTime.of(22, 0), LocalTime.of(3, 0), "Teatro Municipal", 18, 4));
+				LocalDate.of(2026, 10, 4), LocalTime.of(22, 0), LocalTime.of(3, 0), "Teatro Municipal", 18, 4, 1L, null, null));
 	}
 
 	// RF-17 y RF-18

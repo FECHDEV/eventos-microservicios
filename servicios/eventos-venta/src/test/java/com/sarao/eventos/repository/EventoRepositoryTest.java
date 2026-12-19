@@ -1,5 +1,10 @@
 package com.sarao.eventos.repository;
 
+import static com.sarao.eventos.DatosDePrueba.concierto;
+import static com.sarao.eventos.DatosDePrueba.lugar;
+
+import static com.sarao.eventos.DatosDePrueba.persistir;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDate;
@@ -20,8 +25,10 @@ import org.springframework.data.domain.Sort;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import com.sarao.eventos.entity.CategoriaEvento;
 import com.sarao.eventos.entity.EstadoEvento;
 import com.sarao.eventos.entity.Evento;
+import com.sarao.eventos.entity.Postergacion;
 
 @DataJpaTest
 @ActiveProfiles("test")
@@ -41,15 +48,15 @@ class EventoRepositoryTest {
 	private final Long admin = 1L;
 
 	private Evento evento(String nombre, LocalDate fecha, LocalTime inicio) {
-		return Evento.registrar(admin, nombre, null, fecha, inicio, inicio.plusHours(2), "Teatro Municipal", null, null);
+		return Evento.registrar(admin, nombre, null, fecha, inicio, inicio.plusHours(2), lugar("Teatro Municipal"), concierto(), null, null);
 	}
 
 	@Test
 	void guardaYLeeTodasLasColumnas() {
 		// La descripción es TEXT: entra una de más de 255 caracteres
 		String descripcion = "a".repeat(5000);
-		Long id = em.persistAndGetId(Evento.registrar(admin, "Noche de jazz", descripcion, LocalDate.of(2026, 10, 4),
-				LocalTime.of(22, 0), LocalTime.of(3, 0), "Teatro Municipal", 18, 4), Long.class);
+		Long id = persistir(em, Evento.registrar(admin, "Noche de jazz", descripcion, LocalDate.of(2026, 10, 4),
+				LocalTime.of(22, 0), LocalTime.of(3, 0), lugar("Teatro Municipal"), concierto(), 18, 4)).getIdEvento();
 		em.flush();
 		em.clear();
 
@@ -60,7 +67,8 @@ class EventoRepositoryTest {
 		assertThat(leido.getFecha()).isEqualTo(LocalDate.of(2026, 10, 4));
 		assertThat(leido.getHoraInicio()).isEqualTo(LocalTime.of(22, 0));
 		assertThat(leido.getHoraFin()).isEqualTo(LocalTime.of(3, 0));
-		assertThat(leido.getLugar()).isEqualTo("Teatro Municipal");
+		assertThat(leido.getLugar().getNombre()).isEqualTo("Teatro Municipal");
+		assertThat(leido.getCategoria().getNombre()).isEqualTo("Concierto");
 		assertThat(leido.getRestriccionEdad()).isEqualTo(18);
 		assertThat(leido.getLimiteCompra()).isEqualTo(4);
 		assertThat(leido.getFechaOriginal()).isNull();
@@ -80,8 +88,8 @@ class EventoRepositoryTest {
 	// RF-12: sin restricción y sin límite se guardan vacíos
 	@Test
 	void sinRestriccionNiLimiteQuedanVacios() {
-		Long id = em.persistAndGetId(evento("Feria del libro", LocalDate.of(2026, 10, 12), LocalTime.of(10, 0)),
-				Long.class);
+		Long id = persistir(em, evento("Feria del libro", LocalDate.of(2026, 10, 12), LocalTime.of(10, 0)))
+				.getIdEvento();
 		em.flush();
 		em.clear();
 
@@ -95,7 +103,7 @@ class EventoRepositoryTest {
 	@Test
 	void descripcionEnBlancoSeGuardaVacia() {
 		Evento evento = Evento.registrar(admin, "Feria", "   ", LocalDate.of(2026, 10, 12), LocalTime.of(10, 0),
-				LocalTime.of(12, 0), "Fexpocruz", null, null);
+				LocalTime.of(12, 0), lugar("Fexpocruz"), concierto(), null, null);
 
 		assertThat(evento.getDescripcion()).isNull();
 	}
@@ -103,9 +111,9 @@ class EventoRepositoryTest {
 	// RF-4 y RF-5: del más próximo al más lejano, y filtro por estado
 	@Test
 	void buscaPorEstadoOrdenadoPorFechaYHora() {
-		Evento tarde = em.persist(evento("Tarde", LocalDate.of(2026, 10, 4), LocalTime.of(18, 0)));
-		Evento temprano = em.persist(evento("Temprano", LocalDate.of(2026, 10, 4), LocalTime.of(9, 0)));
-		Evento lejano = em.persist(evento("Lejano", LocalDate.of(2026, 12, 1), LocalTime.of(9, 0)));
+		Evento tarde = persistir(em, evento("Tarde", LocalDate.of(2026, 10, 4), LocalTime.of(18, 0)));
+		Evento temprano = persistir(em, evento("Temprano", LocalDate.of(2026, 10, 4), LocalTime.of(9, 0)));
+		Evento lejano = persistir(em, evento("Lejano", LocalDate.of(2026, 12, 1), LocalTime.of(9, 0)));
 		ReflectionTestUtils.setField(lejano, "estado", EstadoEvento.ACTIVO);
 		em.flush();
 		em.clear();
@@ -159,11 +167,11 @@ class EventoRepositoryTest {
 	// RF-20: candidatos del cierre automático, con la venta abierta y fecha de hoy o anterior
 	@Test
 	void buscaLosEventosConLaVentaAbiertaHastaUnaFecha() {
-		Evento pasado = em.persist(evento("Pasado", LocalDate.of(2026, 10, 4), LocalTime.of(10, 0)));
+		Evento pasado = persistir(em, evento("Pasado", LocalDate.of(2026, 10, 4), LocalTime.of(10, 0)));
 		pasado.activar();
-		Evento futuro = em.persist(evento("Futuro", LocalDate.of(2026, 12, 1), LocalTime.of(10, 0)));
+		Evento futuro = persistir(em, evento("Futuro", LocalDate.of(2026, 12, 1), LocalTime.of(10, 0)));
 		futuro.activar();
-		em.persist(evento("Borrador con la venta cerrada", LocalDate.of(2026, 10, 4), LocalTime.of(10, 0)));
+		persistir(em, evento("Borrador con la venta cerrada", LocalDate.of(2026, 10, 4), LocalTime.of(10, 0)));
 		em.flush();
 		em.clear();
 
@@ -177,9 +185,9 @@ class EventoRepositoryTest {
 
 	private void guardar(String nombre, LocalDate fecha, LocalTime inicio, LocalTime fin, String lugar,
 			EstadoEvento estado) {
-		Evento evento = Evento.registrar(admin, nombre, null, fecha, inicio, fin, lugar, null, null);
+		Evento evento = Evento.registrar(admin, nombre, null, fecha, inicio, fin, lugar(lugar), concierto(), null, null);
 		ReflectionTestUtils.setField(evento, "estado", estado);
-		em.persist(evento);
+		persistir(em, evento);
 	}
 
 	private void guardarActivo(String nombre, LocalDate fecha, LocalTime inicio, LocalTime fin) {
@@ -190,7 +198,7 @@ class EventoRepositoryTest {
 		em.flush();
 		em.clear();
 		return eventoRepository.buscarEnElCatalogo(VISIBLES, ahora.toLocalDate(), ahora.toLocalDate().minusDays(1),
-				ahora.toLocalTime(), patron, desde, hasta, PageRequest.of(0, 50, ORDEN)).map(Evento::getNombre)
+				ahora.toLocalTime(), patron, desde, hasta, null, PageRequest.of(0, 50, ORDEN)).map(Evento::getNombre)
 				.getContent();
 	}
 
@@ -277,5 +285,51 @@ class EventoRepositoryTest {
 		guardarActivo("Mañana temprano", manana, LocalTime.of(8, 0), LocalTime.of(9, 0));
 
 		assertThat(catalogo()).containsExactly("Mañana temprano", "Mañana tarde", "Pasado mañana");
+	}
+
+	// --- HU-26 ---
+
+	// CU-05 RF-22: la categoría filtra junto con el texto, que también busca en el nombre del lugar (RF-7)
+	@Test
+	void elCatalogoFiltraPorCategoria() {
+		LocalDate manana = AHORA.toLocalDate().plusDays(1);
+		guardar("Concierto en el parque", manana, LocalTime.of(10, 0), LocalTime.of(12, 0), "Parque Urbano",
+				EstadoEvento.ACTIVO);
+		Evento obra = Evento.registrar(admin, "Obra", null, manana, LocalTime.of(11, 0), LocalTime.of(13, 0),
+				lugar("Parque Urbano"), CategoriaEvento.de("Teatro"), null, null);
+		ReflectionTestUtils.setField(obra, "estado", EstadoEvento.ACTIVO);
+		persistir(em, obra);
+		em.flush();
+		em.clear();
+		Long teatro = obra.getCategoria().getIdCategoria();
+
+		List<String> deTeatro = eventoRepository.buscarEnElCatalogo(VISIBLES, AHORA.toLocalDate(),
+				AHORA.toLocalDate().minusDays(1), AHORA.toLocalTime(), "%parque%", null, null, teatro,
+				PageRequest.of(0, 50, ORDEN)).map(Evento::getNombre).getContent();
+		List<String> deNinguna = eventoRepository.buscarEnElCatalogo(VISIBLES, AHORA.toLocalDate(),
+				AHORA.toLocalDate().minusDays(1), AHORA.toLocalTime(), null, null, null, -1L,
+				PageRequest.of(0, 50, ORDEN)).map(Evento::getNombre).getContent();
+
+		assertThat(deTeatro).containsExactly("Obra");
+		assertThat(deNinguna).isEmpty();
+		assertThat(catalogo(AHORA, "%parque%", null, null)).containsExactly("Concierto en el parque", "Obra");
+	}
+
+	// CU-12 RF-34 y RF-35: las postergaciones se guardan en cascada con el evento y vuelven en orden
+	@Test
+	void guardaLasPostergacionesConElEvento() {
+		Evento evento = persistir(em, evento("Feria", LocalDate.of(2026, 10, 12), LocalTime.of(10, 0)));
+		evento.activar();
+		evento.postergar(LocalDate.of(2026, 11, 1), 7L, LocalDateTime.of(2026, 9, 1, 8, 0));
+		evento.postergar(LocalDate.of(2026, 12, 1), 8L, LocalDateTime.of(2026, 9, 5, 8, 0));
+		em.flush();
+		em.clear();
+
+		Evento leido = eventoRepository.findById(evento.getIdEvento()).orElseThrow();
+
+		assertThat(leido.getFechaOriginal()).isEqualTo(LocalDate.of(2026, 10, 12));
+		assertThat(leido.getPostergaciones()).extracting(Postergacion::getFechaNueva)
+				.containsExactly(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 12, 1));
+		assertThat(leido.getPostergaciones()).extracting(Postergacion::getIdUsuario).containsExactly(7L, 8L);
 	}
 }
