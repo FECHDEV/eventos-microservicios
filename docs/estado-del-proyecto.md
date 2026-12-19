@@ -36,8 +36,8 @@ tiene la carpeta local. Al 19/12/2026.
   `id_usuario`. Reemplaza la decisión de la tabla única.
 - Las dos están mergeadas en `main` (#25 y #26), con 6 tablas nuevas: el sistema pasa de 10 a 16. Detalle en
   `docs/decisiones.md` y en `docs/scrum/sprints.md` → Sprint 6.
-- **Falta:** actualizar el documento final con las tablas nuevas y probar los correos en un VPS nuevo.
-  Una base existente no sirve: `seguridad_db` y `eventos_db` se crean de cero.
+- **Falta:** actualizar el documento final con las tablas nuevas. Una base existente no sirve:
+  `seguridad_db` y `eventos_db` se crean de cero (pasos abajo).
 
 ## La documentación final
 
@@ -77,11 +77,20 @@ regenerar en la computadora del usuario.
 
 ## Entrega de las observaciones: 21/12/2026
 
-- **Antes:** sumar al documento el Sprint 6 (HU-26 y HU-27, con sus tablas,
-  diagramas y RF nuevos), crear un VPS nuevo con `scripts/subir-al-vps.sh`,
-  cargar los datos de demostración y hacer una compra de prueba para confirmar
-  pago y correos, que en el Sprint 6 no se pudieron probar.
-- **Al terminar:** destruir el VPS, que se cobra por hora.
+Se presenta en local, sin VPS. Las bases viejas no sirven (no hay migraciones),
+así que en la computadora del usuario:
+
+1. `git checkout main; git pull`.
+2. `docker compose --profile correo down` y borrar solo los volúmenes de MySQL y
+   de imágenes (`docker volume ls`; por ejemplo
+   `docker volume rm eventos-microservicios_datos-mysql eventos-microservicios_imagenes-eventos`).
+3. `docker compose --profile correo up -d --build`.
+4. En Git Bash, `bash scripts/datos-de-demostracion.sh`: crea las cuentas de
+   prueba por rol y los datos de demostración. Probado el 19/12 contra la base
+   nueva: 69 cuentas (61 clientes y 8 del personal, ninguna en las dos tablas),
+   12 eventos con lugar y categoría, 593 compras y una postergación.
+5. Falta sumar al documento el Sprint 6 (HU-26 y HU-27, con sus tablas,
+   diagramas y RF nuevos).
 
 ## Defensa: 02/12/2026 (realizada)
 
