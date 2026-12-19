@@ -1,6 +1,6 @@
 # Sprints
 
-Entrega y defensa final: 02/12/2026. Cada sprint anota su resultado al cerrar, porque de
+Defensa final: 02/12/2026. Entrega de las observaciones de la defensa: 21/12/2026. Cada sprint anota su resultado al cerrar, porque de
 acá sale la documentación final.
 
 **Cambio de fecha (12/11/2026):** la entrega pasó del 09/12 al 02/12, el día de la defensa final. Como
@@ -19,6 +19,7 @@ La estimación del Product Backlog es en puntos de historia (128 en total).
 | 3 | 12/11 a 18/11 | Notificaciones y Pagos con Libélula; compra de punta a punta |
 | 4 | 19/11 a 25/11 | Acceso, reportes, devoluciones, despliegue en el VPS nuevo y pruebas |
 | 5 | 26/11 a 02/12 | Documentación de perfil con Scrum, correcciones y defensa final |
+| 6 | 19/12 a 21/12 | Observaciones de la defensa: normalizar `evento` y `usuario` |
 
 ---
 
@@ -157,3 +158,39 @@ decidió con el usuario (`docs/decisiones.md` → «Roles del personal»):
   afiches propios, cientos de compras repartidas en semanas, accesos de los eventos realizados, un
   evento cancelado con devoluciones, uno postergado, reportes del Contador y el contador de visitas.
   `scripts/cuentas-de-prueba.sh` deja una cuenta de prueba por rol, con su buzón.
+
+---
+
+## Sprint 6 (19/12 a 21/12)
+
+**Objetivo:** atender la observación de la defensa final del 02/12: de las tablas `evento` y `usuario`
+se pueden sacar otras tablas.
+
+**Backlog:** HU-26 y HU-27, decididas con el usuario el 19/12/2026 (`docs/decisiones.md` → «`evento` se
+separa en `lugar`, `categoria_evento` y `postergacion`» y «`usuario` se separa en `cliente`, `personal`
+y `rol`»). La segunda reemplaza la decisión de la tabla única `usuario`.
+
+**Resultado:** las dos historias hechas el 19/12/2026, en paralelo, una por servicio:
+
+- **HU-26, Eventos y Venta (#26):** `lugar` (nombre único, dirección y capacidad informativa),
+  `categoria_evento` (seis categorías fijas) y `postergacion` (una fila por postergación, con quién y
+  cuándo). `evento` cambia el lugar en texto por `id_lugar`, suma `id_categoria` y pierde
+  `fecha_original`, que la API sigue mandando, calculada desde la primera postergación. El
+  formulario del evento elige el lugar con autocompletado o crea uno nuevo, el catálogo filtra por
+  categoría y la ficha muestra el historial de postergaciones.
+- **HU-27, Seguridad (#25):** `usuario` queda con lo común y el inicio de sesión; `cliente` y
+  `personal` comparten su `id_usuario` en 1 a 1; `rol` guarda los cuatro roles del personal. El alta
+  de personal registra quién la hizo, y el cambio de rol actualiza `personal.id_rol` sin tocar el id.
+  La API pública, el JWT y las rutas `/interno` no cambiaron.
+- **Prueba de punta a punta** con las dos historias juntas, en Docker con MySQL real: 39 comprobaciones
+  bien. Las tres de buzones no se pudieron correr porque la sesión no tenía el servidor de correo, así
+  que los correos quedan para el VPS. La postergación doble y la reutilización de un lugar escrito
+  distinto se probaron a mano contra MySQL.
+- En el CI, Seguridad falló una vez por el orden de las pruebas: un contexto de `@DataJpaTest`
+  recreaba la base H2 compartida y borraba los roles cargados. Se resolvió con una base H2 por
+  contexto, como ya hacía Eventos y Venta.
+
+Eventos y Venta con 414 pruebas, Seguridad con 267 y frontend con 938 (CI de los PR, 19/12).
+
+**Pendiente para la entrega del 21/12:** actualizar el documento final (modelos de datos, diagrama de
+clases, diccionario de datos y los RF nuevos) y probar los correos en un VPS nuevo.

@@ -3,7 +3,8 @@
 Sistema de gestión de eventos y venta de entradas, rehecho en microservicios a
 partir de un sistema en capas ya terminado. Se desarrolla con **Scrum**. El
 usuario trabaja solo y tiene todos los roles (Product Owner, Scrum Master y
-equipo). Entrega y defensa final: **02/12/2026**.
+equipo). Defensa final: **02/12/2026**. Entrega de las observaciones de la
+defensa: **21/12/2026**.
 
 El sistema base (carpeta `proyecto tecno` del Escritorio) es **solo lectura**:
 se consulta y se copia de él, nunca se modifica.

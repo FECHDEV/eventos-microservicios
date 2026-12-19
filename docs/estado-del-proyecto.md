@@ -1,17 +1,18 @@
 # Estado del proyecto
 
 Resumen para responder preguntas sobre el proyecto desde una sesión que no
-tiene la carpeta local. Al 26/11/2026.
+tiene la carpeta local. Al 19/12/2026.
 
 ## Qué está terminado
 
-- **El sistema:** las 25 historias del `docs/scrum/product-backlog.md` están
-  Hechas (141 puntos en 5 sprints: 128 del plan y 13 de la predefensa). El resultado de cada sprint, con pruebas y
+- **El sistema:** las 27 historias del `docs/scrum/product-backlog.md` están
+  Hechas: 141 puntos en los sprints 1 a 5 (128 del plan y 13 de la predefensa),
+  más HU-26 y HU-27 del Sprint 6, todavía sin estimar en puntos. El resultado de cada sprint, con pruebas y
   fechas, está en `docs/scrum/sprints.md`.
 - **El despliegue:** probado en un VPS con `scripts/subir-al-vps.sh`, con una
   compra real, validación de entradas y envío de reportes por correo.
 - **La documentación final** (HU-23, Sprint 5): un Word y un PDF de 178
-  páginas, actualizados el 26/11 con HU-24 y HU-25. **No está en este repositorio** (ver
+  páginas, actualizados el 26/11 con HU-24 y HU-25. Falta sumarle el Sprint 6. **No está en este repositorio** (ver
   abajo).
 
 ## Después de la predefensa (25/11/2026)
@@ -25,6 +26,18 @@ tiene la carpeta local. Al 26/11/2026.
 - El documento final ya los incluye: en el Sprint 5 están las dos historias nuevas, los requisitos
   RF-59 y RF-60, la tabla «Roles del sistema», los casos de uso con los roles nuevos, los diagramas
   de clases y de secuencia del alta de personal y las capturas de cada rol.
+
+## Después de la defensa (02/12/2026)
+
+- **Observación:** de las tablas `evento` y `usuario` se pueden sacar otras tablas. Se atendió en el
+  Sprint 6, para la entrega del **21/12/2026**.
+- **HU-26:** `evento` suma `lugar`, `categoria_evento` y `postergacion`, y pierde `fecha_original`.
+- **HU-27:** `usuario` se separa en `usuario`, `cliente`, `personal` y `rol`, con el mismo
+  `id_usuario`. Reemplaza la decisión de la tabla única.
+- Las dos están mergeadas en `main` (#25 y #26), con 6 tablas nuevas: el sistema pasa de 10 a 16. Detalle en
+  `docs/decisiones.md` y en `docs/scrum/sprints.md` → Sprint 6.
+- **Falta:** actualizar el documento final con las tablas nuevas y probar los correos en un VPS nuevo.
+  Una base existente no sirve: `seguridad_db` y `eventos_db` se crean de cero.
 
 ## La documentación final
 
@@ -62,7 +75,15 @@ El documento se genera en Windows con `documentacion/generador-perfil/generar.sh
 (arma el docx con Python y lo termina con Word por COM), así que solo se puede
 regenerar en la computadora del usuario.
 
-## Defensa: 02/12/2026
+## Entrega de las observaciones: 21/12/2026
+
+- **Antes:** sumar al documento el Sprint 6 (HU-26 y HU-27, con sus tablas,
+  diagramas y RF nuevos), crear un VPS nuevo con `scripts/subir-al-vps.sh`,
+  cargar los datos de demostración y hacer una compra de prueba para confirmar
+  pago y correos, que en el Sprint 6 no se pudieron probar.
+- **Al terminar:** destruir el VPS, que se cobra por hora.
+
+## Defensa: 02/12/2026 (realizada)
 
 - No habrá diapositivas.
 - **El día antes:** crear un VPS nuevo con `scripts/subir-al-vps.sh` (cada VPS
