@@ -64,8 +64,8 @@ String limpio = nombre.strip();
 Optional<Lugar> existente = lugarRepository.buscarPorNombre(limpio);
 if (existente.isPresent()) return existente.get();
 try {
-    return lugarRepository.findById(creacionDeLugar.crear(Lugar.nuevo(limpio, direccion, capacidad)))
-            .orElseThrow();
+    // Vuelve separado: releerlo en MySQL no serviría, la transacción lee su foto anterior
+    return creacionDeLugar.crear(Lugar.nuevo(limpio, direccion, capacidad));
 } catch (DataIntegrityViolationException otroLoCreo) {
     // El insert esperó al otro en el índice único y chocó: el lugar ya está confirmado.
     // Lectura con bloqueo compartido: lee lo último confirmado, no la foto de esta transacción
@@ -78,12 +78,15 @@ la sesión de Hibernate quedaría inservible. En MySQL (REPEATABLE READ) la rele
 un bloqueo compartido para ver la fila que el otro confirmó. El precio: si el evento
 fallara después, el lugar queda creado, y es un lugar válido para el autocompletado.
 
-Pruebas: `GestionEventosServiceTest.registraConLugarExistente/creaElLugarNuevo/
-rechazaCategoriaInexistente/usaElLugarQueOtroCreoAlMismoTiempo` (RF-30, RF-31, RF-32,
-RF-34), `GestionEventosIntegracionTest.mismoLugarConOtrasMayusculasEsElMismo` (RF-31),
-`dosRegistrosALaVezConElMismoLugarNuevoCreanUnoSolo` (RF-34, dos hilos), `
-capacidadDelLugarNoLimitaLosTipos` (RF-33), `EventosControllerTest.faltaLaCategoria`
-(RF-30), `LugaresControllerTest` (RF-35 y permisos).
+Pruebas: `LugaresTest.usaElLugarExistenteSinCambiarlo/creaElLugarNuevo/
+usaElLugarQueOtroCreoAlMismoTiempo/unChoqueQueNoEsPorElNombreSePropaga` (RF-31, RF-32,
+RF-34), `GestionEventosServiceTest.registrarConUnaCategoriaQueNoExisteEs400/
+registrarAsociaLaCategoriaYElLugar/modificarCambiaElLugarYLaCategoria` (RF-30, RF-31), `GestionEventosIntegracionTest.elMismoLugarConOtrasMayusculasEsElMismo` (RF-31, RF-32,
+RF-35), `dosRegistrosALaVezConElMismoLugarNuevoCreanUnoSolo` (RF-34, cuatro hilos),
+`laCapacidadDelLugarNoLimitaLosTipos` (RF-33), `unaCategoriaInexistenteNoGuardaNada`
+(RF-30), `EventosControllerTest.registrarSinDatosIndicaLosCampos` (RF-30),
+`unaCapacidadDeLugarNoPositivaEsDatosInvalidos` (RF-32), `LugarRepositoryTest` (RF-31,
+RF-32, RF-34, RF-35), `LugaresControllerTest` (RF-35 y permisos).
 
 ## Tarea 4: postergar registra quién (CU-12)
 
@@ -92,9 +95,11 @@ capacidadDelLugarNoLimitaLosTipos` (RF-33), `EventosControllerTest.faltaLaCatego
 - `EventoResponse` suma `idCategoria`, `categoria` y `postergaciones:
   List<PostergacionResponse(fechaAnterior, fechaNueva, fechaHora, idUsuario)>`.
 
-Pruebas: `GestionEstadoEventosServiceTest.postergarRegistraQuienYCuando` (RF-34),
-`EstadoEventoIntegracionTest.postergarDosVecesGuardaElHistorial` (RF-34 a RF-36),
-`postergacionRechazadaNoQuedaRegistrada` (RF-34).
+Pruebas: `GestionEstadoEventosServiceTest.postergarRegistraQuienYCuando` y
+`unaPostergacionRechazadaNoQuedaRegistrada` (RF-34),
+`EstadoEventoIntegracionTest.postergaDosVecesYVuelveAActivar` (RF-34 a RF-36),
+`EventosControllerTest.laFichaMuestraElHistorialDePostergaciones` (RF-35, RF-36),
+`EventoRepositoryTest.guardaLasPostergacionesConElEvento` (RF-34, RF-35).
 
 ## Tarea 5: catálogo (CU-05)
 
@@ -102,11 +107,12 @@ Pruebas: `GestionEstadoEventosServiceTest.postergarRegistraQuienYCuando` (RF-34)
 - `GET /api/catalogo?categoria=` filtra. `EventoCatalogoResumenResponse`,
   `EventoCatalogoResponse` y `EventoResumenResponse` suman `idCategoria` y `categoria`.
 
-Pruebas: `CatalogoIntegracionTest.filtraPorCategoria`, `categoriaInexistenteNoTraeNada`
-(RF-22), `CatalogoControllerTest.categoriasSinSesion` (RF-21), `muestraLaCategoria`
-(RF-23), `CatalogoIntegracionTest.listaSinNMasUno` no: la carga por lotes se verifica con
-`EventoRepositoryTest.postergacionesDeUnaPaginaEnUnaConsulta` (RF-24, contando sentencias
-con las estadísticas de Hibernate).
+Pruebas: `CatalogoIntegracionTest.filtraPorCategoria` (RF-21 a RF-23),
+`CatalogoControllerTest.listaLasCategoriasSinSesion` (RF-21), `pasaLaCategoriaAlServicio`
+y `unaCategoriaQueNoEsUnNumeroSeRechaza` (RF-22), `listaSinSesionConLosDatosDeCadaTarjeta`
+(RF-23), `EventoRepositoryTest.elCatalogoFiltraPorCategoria` (RF-22),
+`PostergacionesPorLotesTest.unaPaginaNoHaceUnaConsultaPorEvento` (RF-24, cuenta las
+sentencias con las estadísticas de Hibernate), `CategoriasIntegracionTest` (RF-21).
 
 ## Tarea 6: frontend
 
@@ -129,4 +135,19 @@ en la URL), `evento.page.spec` (historial), servicios (URL de lugares y categor�
 
 ## Resultado
 
-(se completa al cerrar)
+19/12/2026, rama `feature/hu-26-lugar-categoria-postergacion`.
+
+- **Eventos y Venta:** `./mvnw -q -B test` en verde, **414 pruebas** (antes 385), 0
+  fallas.
+- **Frontend:** `npx ng test --watch=false` en verde, **938 pruebas** en 68 archivos.
+  `npx ng build` compila; da tres avisos de presupuesto de estilos
+  (`catalogo.page.scss`, `evento-del-catalogo.page.scss`, `reportes.page.scss`) que ya
+  daba `main` con los mismos tamaños: no los agrega esta historia.
+- **Gateway:** sin cambios (las rutas nuevas caen en `/api/eventos/**` y
+  `/api/catalogo/**`), no se corrió su suite.
+- **Scripts:** `eventos.json` suma la categoría de cada evento, `cargar.py` y
+  `prueba-completa.sh` mandan `idCategoria` leído de `/api/catalogo/categorias`.
+  Sintaxis revisada (`bash -n`, `py_compile`); no se corrieron contra un servidor.
+- **Pendiente antes del PR:** `/code-review`, `/security-review` (endpoint público de
+  categorías), `web-design-guidelines` sobre el formulario y la prueba manual contra
+  MySQL con `eventos_db` creada de cero.
