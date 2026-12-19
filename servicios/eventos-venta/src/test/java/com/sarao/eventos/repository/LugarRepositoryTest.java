@@ -34,7 +34,9 @@ class LugarRepositoryTest {
 
 		assertThat(lugarRepository.buscarPorNombre("teatro MUNICIPAL")).get().extracting(Lugar::getIdLugar)
 				.isEqualTo(teatro.getIdLugar());
-		assertThat(lugarRepository.buscarPorNombreConBloqueo("TEATRO municipal")).isPresent();
+		// Con bloqueo es por igualdad, para usar el índice único: en MySQL la intercalación de la base tampoco distingue
+		// mayúsculas, pero H2 sí
+		assertThat(lugarRepository.buscarPorNombreConBloqueo("Teatro Municipal")).isPresent();
 		assertThat(lugarRepository.buscarPorNombre("Teatro")).isEmpty();
 		Lugar leido = lugarRepository.findById(teatro.getIdLugar()).orElseThrow();
 		assertThat(leido.getNombre()).isEqualTo("Teatro Municipal");

@@ -785,9 +785,15 @@ Al implementarlo en HU-26 (19/12/2026) se sumaron estas reglas técnicas:
 - **Lugar nuevo dentro de la transacción del evento** (19/12/2026, tras la revisión de
   código; antes se creaba en su propia transacción con `REQUIRES_NEW`, que pedía una
   segunda conexión con la primera tomada y podía agotar el pool con varios registros a
-  la vez). `LugarRepository.insertarSiNoExiste` usa `insert … on duplicate key update`:
-  si dos registros crean el mismo lugar a la vez, el segundo insert espera al primero
-  en el índice único y, si se confirma, no falla ni pisa sus datos. Después se lee el
+  la vez). `LugarRepository.insertarSiNoExiste` usa `insert ignore`: si dos registros
+  crean el mismo lugar a la vez, el segundo insert espera al primero en el índice único
+  y, si se confirma, el duplicado se ignora sin pisar sus datos. No es `on duplicate key
+  update`, que sube el bloqueo a exclusivo: con doce registros simultáneos en MySQL
+  real, ocho terminaban en deadlock (409). `ignore` callaría un valor demasiado largo,
+  pero los datos llegan validados. La lectura con bloqueo es por igualdad
+  (`nombre = :nombre`) y no con `lower()`, para usar el índice único: con `lower()`
+  recorría la tabla y chocaba con la fila a medio insertar de otro registro. En MySQL
+  la igualdad no distingue mayúsculas por la intercalación de la base. Después se lee el
   lugar con una lectura con bloqueo, que en MySQL ve lo confirmado y no la foto de la
   transacción. Si el evento falla, el lugar nuevo tampoco queda.
 - **Lugar, categoría y postergaciones EAGER y por lotes** (`@BatchSize`). Los DTO se

@@ -19,19 +19,23 @@ public interface LugarRepository extends JpaRepository<Lugar, Long> {
 	@Query("select l from Lugar l where lower(l.nombre) = lower(:nombre)")
 	Optional<Lugar> buscarPorNombre(@Param("nombre") String nombre);
 
-	// CU-10 RF-34: la misma búsqueda como lectura con bloqueo, que en MySQL lee lo último confirmado y no la foto de la
-	// transacción. Para encontrar el lugar que otra transacción acaba de crear
+	// CU-10 RF-34: lectura con bloqueo, que en MySQL lee lo último confirmado y no la foto de la transacción. Para
+	// encontrar el lugar recién insertado o el que otra transacción acaba de crear. Por igualdad y no con lower(): así
+	// usa el índice único y bloquea solo esa fila. Con lower() recorría la tabla, chocaba con la fila a medio insertar
+	// de otro registro y MySQL cortaba a los dos por deadlock. La intercalación de la base (utf8mb4_unicode_ci) ya no
+	// distingue mayúsculas en la igualdad
 	@Lock(LockModeType.PESSIMISTIC_READ)
-	@Query("select l from Lugar l where lower(l.nombre) = lower(:nombre)")
+	@Query("select l from Lugar l where l.nombre = :nombre")
 	Optional<Lugar> buscarPorNombreConBloqueo(@Param("nombre") String nombre);
 
 	// CU-10 RF-34: crea el lugar dentro de la transacción del evento, sin una segunda conexión. Si otra transacción
-	// está creando el mismo nombre, el insert la espera en el índice único; si esa se confirma, no falla ni pisa sus
-	// datos. Solo el nombre duplicado se ignora: cualquier otro error sigue
+	// está creando el mismo nombre, el insert la espera en el índice único; si esa se confirma, el duplicado se ignora
+	// y sus datos quedan. Es «insert ignore» y no «on duplicate key update»: este último sube el bloqueo compartido a
+	// exclusivo y, con varios registros a la vez, MySQL los corta por deadlock. «ignore» también callaría un valor
+	// demasiado largo, pero el nombre, la dirección y la capacidad llegan validados (EventoRequest y Lugar.nuevo)
 	@Modifying(flushAutomatically = true)
 	@Query(nativeQuery = true, value = """
-			insert into lugar (nombre, direccion, capacidad) values (:nombre, :direccion, :capacidad)
-			on duplicate key update id_lugar = id_lugar
+			insert ignore into lugar (nombre, direccion, capacidad) values (:nombre, :direccion, :capacidad)
 			""")
 	int insertarSiNoExiste(@Param("nombre") String nombre, @Param("direccion") String direccion,
 			@Param("capacidad") Integer capacidad);
