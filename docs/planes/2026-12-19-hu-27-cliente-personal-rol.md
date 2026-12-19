@@ -132,4 +132,20 @@ lleva `sub`, `iat`, `exp` y `hc`, sin rol: tampoco cambia.
 
 ## Resultado
 
-Pendiente.
+- **Suite de `seguridad`:** 267 pruebas en verde (eran 250), contadas en
+  `target/surefire-reports`: 0 fallas, 0 errores, 0 omitidas. Son 17 nuevas.
+- **Pruebas que cambiaron, con su motivo:**
+  - `UsuarioRepositoryTest.rolYEstadoSeGuardanYLaFechaDeNacimientoSeConserva` pasa a
+    `rolYEstadoSeGuardan`: un cliente ya no pasa al personal (CU-09 RF-25), así que la fecha
+    conservada no tiene caso. Ahora cambia el rol de un empleado y verifica el mismo id.
+  - `laTablaUsuarioTieneUnIndicePorRolYEstado` pasa a `laTablaPersonalTieneUnIndicePorRol`: el
+    rol se mudó a `personal.id_rol`.
+  - `GestionUsuariosServiceTest.unClienteNoSeDaDeAlta` ya no prepara el cifrado: el rol CLIENTE se
+    rechaza antes de cifrar.
+  - El resto solo se adaptó a las fábricas nuevas (`RolPersonal` y quién da de alta) y a
+    `darDeAlta(idAdministrador, ...)`, sin cambiar lo que verifican.
+- **Contratos:** `laApiYLasRutasInternasDevuelvenLosMismosCampos` fija los campos de
+  `/api/cuenta/datos-personales`, `/interno/sesiones`, `/interno/usuarios/{id}/fecha-nacimiento`,
+  `/contacto`, `/lote` y `/clientes`. Las pruebas de contrato que ya existían siguen sin cambios.
+- **Sin probar todavía:** MySQL en Docker con la base creada de cero, `prueba-completa.sh` y los
+  datos de demostración; `/code-review` y `/security-review` antes del PR.

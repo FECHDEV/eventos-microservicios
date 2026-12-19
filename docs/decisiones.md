@@ -322,6 +322,33 @@ de `CLAUDE.md`.
   Administrador inicial, las cuentas de prueba y los datos de demostración se
   vuelven a cargar con sus scripts.
 
+**Implementación (HU-27, 19/12/2026;** plan
+`docs/planes/2026-12-19-hu-27-cliente-personal-rol.md`**):**
+
+- **El enum `Rol` se conserva** para la autorización, los DTO y los filtros, con
+  los mismos códigos que `rol.codigo`. La entidad de la tabla `rol` se llama
+  `RolPersonal`, para no chocar con él. `rol.codigo` es texto, no `@Enumerated`:
+  así MySQL no lo crea como `enum(...)`.
+- **`Usuario.getRol()` y `getFechaNacimiento()` se calculan** de `personal` y
+  `cliente` (lado inverso del `@OneToOne`, con cascada). Por eso los DTO, el JWT
+  y las rutas `/interno` no cambian.
+- **Las dos filas se guardan juntas por cascada,** en la transacción de
+  `saveAndFlush`. El registro y el alta siguen sin `@Transactional` propio: el
+  hash BCrypt no retiene una conexión.
+- **La tabla `rol` la carga `CatalogoDeRoles`** (`ApplicationRunner`,
+  `@Order(1)`), que inserta solo las filas que faltan. El Administrador inicial
+  corre después (`@Order(2)`).
+- **Sin N+1:** Hibernate carga siempre el lado inverso de un `@OneToOne`, así que
+  las consultas de listas (`buscar`, el lote y los clientes de CU-14) traen
+  `cliente`, `personal` y `rol` con `join fetch`. Las consultas con bloqueo, no:
+  bloquean solo lo que buscan y cargan lo demás aparte.
+- **Bloqueo de los administradores activos (CU-09):** se bloquean sus filas de
+  `usuario` (y de `personal`) con un join a `personal`, y el rol se busca en una
+  subconsulta, que MySQL no bloquea. Así la fila ADMINISTRADOR de `rol` no queda
+  tomada y un alta de personal no la espera. El índice `idx_usuario_rol_estado`
+  se reemplaza por `idx_personal_rol` sobre `personal(id_rol)`, con el mismo
+  motivo que tenía (→ «Gestión de usuarios (CU-09)»).
+
 ### `Usuario` es una sola clase con `rol` enumerado (reemplazada el 19/12/2026)
 
 `@Enumerated(EnumType.STRING)` sobre un campo `rol`, sin `@Inheritance` ni
@@ -541,7 +568,8 @@ administradores.
   código propio: el filtro del token compara el rol y el estado con la base (ver
   "Autenticación por JWT stateless"). Una petición que ya estaba en curso
   termina con los permisos con los que empezó.
-- **La tabla `usuario` lleva un índice por `rol` y `estado`.** El modelo físico
+- **La tabla `usuario` lleva un índice por `rol` y `estado`** (desde HU-27, el
+  índice es `idx_personal_rol` sobre `personal(id_rol)`). El modelo físico
   deja los índices a la implementación (`modelo-diseno-y-datos.md` 3). Sin él, en
   MySQL el bloqueo de administradores activos no puede usar índice y bloquea
   todas las filas que recorre, de modo que cada operación de CU-09 haría esperar
