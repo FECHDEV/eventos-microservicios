@@ -25,6 +25,7 @@ import com.sarao.seguridad.exception.RolDeCuentaDesactivadaException;
 import com.sarao.seguridad.exception.RolPropioNoModificableException;
 import com.sarao.seguridad.exception.UltimoAdministradorActivoException;
 import com.sarao.seguridad.exception.UsuarioNoEncontradoException;
+import com.sarao.seguridad.repository.RolPersonalRepository;
 import com.sarao.seguridad.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 
@@ -38,6 +39,7 @@ public class GestionUsuariosService {
 	private static final Sort ORDEN = Sort.by(Sort.Direction.DESC, "fechaRegistro", "idUsuario");
 
 	private final UsuarioRepository usuarioRepository;
+	private final RolPersonalRepository rolPersonalRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final Clock clock;
 
@@ -52,14 +54,19 @@ public class GestionUsuariosService {
 		return usuarioRepository.buscar(rol, personal, estado, patronDeBusqueda(texto), paginacion);
 	}
 
-	// RF-23 y RF-26. Sin @Transactional, como el registro de CU-01: el hash BCrypt no retiene una conexión, y la
-	// restricción UNIQUE resuelve dos altas simultáneas con el mismo correo
-	public Usuario darDeAlta(AltaPersonalRequest solicitud) {
+	// RF-23, RF-26 y RF-29. Sin @Transactional, como el registro de CU-01: el hash BCrypt no retiene una conexión, y
+	// la restricción UNIQUE resuelve dos altas simultáneas con el mismo correo. usuario y personal se insertan juntos en
+	// la transacción de saveAndFlush, por cascada: la cuenta nunca queda sin rol
+	public Usuario darDeAlta(Long idAdministrador, AltaPersonalRequest solicitud) {
+		if (!solicitud.rol().esDelPersonal()) {
+			throw new IllegalArgumentException("El Cliente se registra solo, no se lo da de alta");
+		}
 		if (usuarioRepository.existsByCorreo(solicitud.correo())) {
 			throw new CuentaExistenteException();
 		}
 		Usuario usuario = Usuario.crearPersonal(solicitud.nombre(), solicitud.apellido(), solicitud.correo(),
-				passwordEncoder.encode(solicitud.contrasena()), solicitud.telefono(), solicitud.rol(),
+				passwordEncoder.encode(solicitud.contrasena()), solicitud.telefono(),
+				rolPersonalRepository.obtener(solicitud.rol()), usuarioRepository.getReferenceById(idAdministrador),
 				LocalDateTime.now(clock));
 		try {
 			return usuarioRepository.saveAndFlush(usuario);
@@ -85,10 +92,13 @@ public class GestionUsuariosService {
 		if (!usuario.estaActiva()) {
 			throw new RolDeCuentaDesactivadaException();
 		}
-		if (usuario.getRol().esDelPersonal() != rolNuevo.esDelPersonal()) {
+		if (usuario.esDelPersonal() != rolNuevo.esDelPersonal()) {
 			throw new ClienteYPersonalSeparadosException();
 		}
-		usuario.asignarRol(rolNuevo);
+		// RF-30: un UPDATE de personal.id_rol, con el mismo id_usuario. Un cliente que sigue siendo cliente no cambia
+		if (rolNuevo.esDelPersonal() && usuario.getRol() != rolNuevo) {
+			usuario.asignarRol(rolPersonalRepository.obtener(rolNuevo));
+		}
 		return usuario;
 	}
 

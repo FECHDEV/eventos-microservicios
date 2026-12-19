@@ -35,6 +35,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import com.sarao.seguridad.config.SecurityConfig;
 import com.sarao.seguridad.entity.EstadoCuenta;
 import com.sarao.seguridad.entity.Rol;
+import com.sarao.seguridad.entity.RolPersonal;
 import com.sarao.seguridad.entity.Usuario;
 import com.sarao.seguridad.exception.CuentaPropiaNoDesactivableException;
 import com.sarao.seguridad.exception.ErrorNegocioException;
@@ -61,16 +62,11 @@ class UsuariosControllerTest {
 	private GestionUsuariosService gestionUsuariosService;
 
 	private final Usuario admin = conId(Usuario.crearAdministrador("Administrador", "Inicial", "admin@eventos.com",
-			"$2a$10$hash", REGISTRO), 1L);
+			"$2a$10$hash", RolPersonal.de(Rol.ADMINISTRADOR), REGISTRO), 1L);
 	private final Usuario ana = conId(Usuario.registrarCliente("Ana", "Rojas", "ana@mail.com", "$2a$10$hash",
 			"70000000", NACIMIENTO, REGISTRO), 7L);
-	private final Usuario beto = personal(Usuario.registrarCliente("Beto", "Anaya", "beto@mail.com", "$2a$10$hash", null,
-			NACIMIENTO, REGISTRO));
-
-	private static Usuario personal(Usuario usuario) {
-		usuario.asignarRol(Rol.PERSONAL);
-		return conId(usuario, 8L);
-	}
+	private final Usuario beto = conId(Usuario.crearPersonal("Beto", "Anaya", "beto@mail.com", "$2a$10$hash", null,
+			RolPersonal.de(Rol.PERSONAL), admin, REGISTRO), 8L);
 
 	private static Usuario conId(Usuario usuario, long id) {
 		ReflectionTestUtils.setField(usuario, "idUsuario", id);
