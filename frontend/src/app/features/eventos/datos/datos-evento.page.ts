@@ -99,7 +99,7 @@ export class DatosEventoPage implements ConCambiosSinGuardar {
 			fechaCargada: () => this.evento()?.fecha ?? null,
 			horarioBloqueado: () => this.horarioBloqueado(),
 			soloLectura: () => this.soloLectura(),
-			esLugarRegistrado: (nombre) => this.lugares().some((lugar) => mismoLugar(lugar.nombre, nombre)),
+			esLugarRegistrado: (nombre) => this.esLugarRegistrado(nombre),
 		}),
 	);
 
@@ -248,12 +248,19 @@ export class DatosEventoPage implements ConCambiosSinGuardar {
 
 	private escribir(formulario: FormularioDeEvento): Promise<Evento> {
 		const evento = this.evento();
+		const datos = aDatos(formulario, this.esLugarRegistrado(formulario.lugar));
 		return evento === undefined
-			? this.eventos.registrar(aDatos(formulario))
-			: this.eventos.modificar(evento.idEvento, aDatos(formulario));
+			? this.eventos.registrar(datos)
+			: this.eventos.modificar(evento.idEvento, datos);
+	}
+
+	private esLugarRegistrado(nombre: string): boolean {
+		return this.lugares().some((lugar) => mismoLugar(lugar.nombre, nombre));
 	}
 
 	private alGuardar(enviados: FormularioDeEvento, guardado: Evento): void {
+		// Un lugar nuevo ya quedó registrado: deja de pedirse su dirección (CU-10 RF-35)
+		this.recursoDeLugares.reload();
 		if (this.actual === null) {
 			// El paso siguiente del flujo: agregar los tipos de entrada. Lo enviado
 			// queda como guardado para que el guard no pregunte al salir
@@ -269,6 +276,7 @@ export class DatosEventoPage implements ConCambiosSinGuardar {
 		if (problema.codigo !== undefined && CONFLICTOS_QUE_RECARGAN.includes(problema.codigo)) {
 			this.avisoDeConflicto.set(mensajeDeError(problema));
 			this.actual?.recargar();
+			this.recursoDeLugares.reload();
 			return;
 		}
 		this.enviados.set(enviados);

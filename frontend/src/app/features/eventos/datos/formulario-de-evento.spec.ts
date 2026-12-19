@@ -95,6 +95,23 @@ describe('lugar y categoría', () => {
     expect(datos.capacidadLugar).toBe(40000);
   });
 
+  // RF-32: con un lugar ya registrado, la dirección y la capacidad ocultas no
+  // viajan, aunque hayan quedado escritas de cuando el lugar era nuevo
+  it('no envía dirección ni capacidad si el lugar ya está registrado', () => {
+    const formulario = {
+      ...aFormulario(JAZZ),
+      lugar: 'Teatro Municipal',
+      direccionLugar: 'x'.repeat(250),
+      capacidadLugar: '0',
+    };
+
+    const datos = aDatos(formulario, true);
+
+    expect(datos.direccionLugar).toBeNull();
+    expect(datos.capacidadLugar).toBeNull();
+    expect(aDatos(formulario, false).capacidadLugar).toBe(0);
+  });
+
   // RF-31: el mismo nombre sin distinguir mayúsculas ni espacios de los extremos
   it('reconoce el mismo lugar con otras mayúsculas', () => {
     expect(mismoLugar('  teatro MUNICIPAL ', 'Teatro Municipal')).toBe(true);

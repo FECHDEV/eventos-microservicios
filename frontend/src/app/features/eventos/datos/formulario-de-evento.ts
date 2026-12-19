@@ -73,7 +73,9 @@ export function aFormulario(evento: Evento | undefined): FormularioDeEvento {
 	};
 }
 
-export function aDatos(formulario: FormularioDeEvento): DatosDeEvento {
+// Con un lugar ya registrado, la dirección y la capacidad están ocultas y no
+// viajan: el backend las validaría aunque no se usen (CU-10 RF-32)
+export function aDatos(formulario: FormularioDeEvento, lugarRegistrado = false): DatosDeEvento {
 	return {
 		nombre: formulario.nombre,
 		descripcion: formulario.descripcion.trim() === '' ? null : formulario.descripcion,
@@ -82,8 +84,9 @@ export function aDatos(formulario: FormularioDeEvento): DatosDeEvento {
 		horaFin: formulario.horaFin,
 		lugar: formulario.lugar,
 		idCategoria: Number(formulario.idCategoria),
-		direccionLugar: formulario.direccionLugar.trim() === '' ? null : formulario.direccionLugar.trim(),
-		capacidadLugar: formulario.capacidadLugar === '' ? null : Number(formulario.capacidadLugar),
+		direccionLugar:
+			lugarRegistrado || formulario.direccionLugar.trim() === '' ? null : formulario.direccionLugar.trim(),
+		capacidadLugar: lugarRegistrado || formulario.capacidadLugar === '' ? null : Number(formulario.capacidadLugar),
 		restriccionEdad: formulario.restriccionEdad === '' ? null : Number(formulario.restriccionEdad),
 		limiteCompra: formulario.limiteCompra === '' ? null : Number(formulario.limiteCompra),
 	};

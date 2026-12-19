@@ -34,7 +34,9 @@ class LugarRepositoryTest {
 
 		assertThat(lugarRepository.buscarPorNombre("teatro MUNICIPAL")).get().extracting(Lugar::getIdLugar)
 				.isEqualTo(teatro.getIdLugar());
-		assertThat(lugarRepository.buscarPorNombreConBloqueo("TEATRO municipal")).isPresent();
+		// Con bloqueo es por igualdad, para usar el índice único: en MySQL la intercalación de la base tampoco distingue
+		// mayúsculas, pero H2 sí
+		assertThat(lugarRepository.buscarPorNombreConBloqueo("Teatro Municipal")).isPresent();
 		assertThat(lugarRepository.buscarPorNombre("Teatro")).isEmpty();
 		Lugar leido = lugarRepository.findById(teatro.getIdLugar()).orElseThrow();
 		assertThat(leido.getNombre()).isEqualTo("Teatro Municipal");
@@ -49,6 +51,21 @@ class LugarRepositoryTest {
 
 		assertThatThrownBy(() -> lugarRepository.saveAndFlush(Lugar.nuevo("Estadio", null, null)))
 				.isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	// RF-34: insertar un lugar que ya existe no falla ni duplica, y conserva sus datos. Es lo que deja crear el lugar
+	// dentro de la transacción del evento, sin una segunda conexión
+	@Test
+	void insertarSiNoExisteNoDuplicaNiPisaLosDatos() {
+		assertThat(lugarRepository.insertarSiNoExiste("Estadio", "Av. Grigotá", 40_000)).isPositive();
+		lugarRepository.insertarSiNoExiste("Estadio", "Otra", 5);
+		em.clear();
+
+		assertThat(lugarRepository.findAll()).singleElement().satisfies(lugar -> {
+			assertThat(lugar.getNombre()).isEqualTo("Estadio");
+			assertThat(lugar.getDireccion()).isEqualTo("Av. Grigotá");
+			assertThat(lugar.getCapacidad()).isEqualTo(40_000);
+		});
 	}
 
 	// RF-32: la capacidad, si se indica, es mayor que 0; una dirección en blanco queda vacía
