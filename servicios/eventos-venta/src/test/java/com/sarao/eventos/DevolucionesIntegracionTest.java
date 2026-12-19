@@ -108,6 +108,7 @@ class DevolucionesIntegracionTest {
 		jdbc.update("DELETE FROM entrada");
 		jdbc.update("DELETE FROM reserva");
 		jdbc.update("DELETE FROM tipo_entrada");
+		jdbc.update("DELETE FROM postergacion");
 		jdbc.update("DELETE FROM evento");
 	}
 
@@ -116,7 +117,7 @@ class DevolucionesIntegracionTest {
 	private int eventoConCompras() throws Exception {
 		MvcTestResult alta = mvc.post().uri("/api/eventos").with(admin).contentType(MediaType.APPLICATION_JSON)
 				.content("""
-						{"nombre":"Noche de jazz","fecha":"%s","horaInicio":"20:00","horaFin":"23:00","lugar":"Teatro"}
+						{"nombre":"Noche de jazz","fecha":"%s","horaInicio":"20:00","horaFin":"23:00","lugar":"Teatro","idCategoria":1}
 						""".formatted(HOY.plusDays(5))).exchange();
 		int id = JsonPath.read(alta.getResponse().getContentAsString(), "$.idEvento");
 		MvcTestResult tipo = mvc.post().uri("/api/eventos/" + id + "/tipos-entrada").with(admin)

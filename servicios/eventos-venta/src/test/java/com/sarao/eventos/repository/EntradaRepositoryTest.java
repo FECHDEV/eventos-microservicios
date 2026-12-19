@@ -1,5 +1,10 @@
 package com.sarao.eventos.repository;
 
+import static com.sarao.eventos.DatosDePrueba.concierto;
+import static com.sarao.eventos.DatosDePrueba.lugar;
+
+import static com.sarao.eventos.DatosDePrueba.persistir;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
@@ -45,8 +50,8 @@ class EntradaRepositoryTest {
 
 	@BeforeEach
 	void preparar() {
-		Evento jazz = em.persist(Evento.registrar(1L, "Noche de jazz", null, LocalDate.of(2026, 10, 4),
-				LocalTime.of(20, 0), LocalTime.of(23, 0), "Teatro Municipal", null, null));
+		Evento jazz = persistir(em, Evento.registrar(1L, "Noche de jazz", null, LocalDate.of(2026, 10, 4),
+				LocalTime.of(20, 0), LocalTime.of(23, 0), lugar("Teatro Municipal"), concierto(), null, null));
 		general = em.persist(TipoEntrada.registrar(jazz, "General", new BigDecimal("50"), 100));
 	}
 
@@ -161,8 +166,8 @@ class EntradaRepositoryTest {
 		ReflectionTestUtils.setField(deAna.get(0), "estado", EstadoEntrada.DEVUELTA);
 		ReflectionTestUtils.setField(deAna.get(1), "estado", EstadoEntrada.UTILIZADA);
 		compra(LUIS, 2);
-		Evento feria = em.persist(Evento.registrar(1L, "Feria del libro", null, LocalDate.of(2026, 10, 10),
-				LocalTime.of(10, 0), LocalTime.of(18, 0), "Campo ferial", null, null));
+		Evento feria = persistir(em, Evento.registrar(1L, "Feria del libro", null, LocalDate.of(2026, 10, 10),
+				LocalTime.of(10, 0), LocalTime.of(18, 0), lugar("Campo ferial"), concierto(), null, null));
 		compra(ANA, em.persist(TipoEntrada.registrar(feria, "General", new BigDecimal("20"), 100)), 1);
 		em.flush();
 
@@ -176,8 +181,8 @@ class EntradaRepositoryTest {
 		List<Entrada> delEvento = compra(ANA, 3);
 		ReflectionTestUtils.setField(delEvento.get(0), "estado", EstadoEntrada.UTILIZADA);
 		ReflectionTestUtils.setField(delEvento.get(2), "estado", EstadoEntrada.DEVUELTA);
-		Evento feria = em.persist(Evento.registrar(1L, "Feria del libro", null, LocalDate.of(2026, 10, 10),
-				LocalTime.of(10, 0), LocalTime.of(18, 0), "Campo ferial", null, null));
+		Evento feria = persistir(em, Evento.registrar(1L, "Feria del libro", null, LocalDate.of(2026, 10, 10),
+				LocalTime.of(10, 0), LocalTime.of(18, 0), lugar("Campo ferial"), concierto(), null, null));
 		TipoEntrada deLaFeria = em.persist(TipoEntrada.registrar(feria, "General", new BigDecimal("20"), 100));
 		List<Entrada> deOtroEvento = compra(LUIS, deLaFeria, 1);
 		ReflectionTestUtils.setField(deOtroEvento.get(0), "estado", EstadoEntrada.UTILIZADA);

@@ -1,5 +1,8 @@
 package com.sarao.eventos.controller;
 
+import static com.sarao.eventos.DatosDePrueba.concierto;
+import static com.sarao.eventos.DatosDePrueba.lugar;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -27,6 +30,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 import com.sarao.eventos.config.SecurityConfig;
+import com.sarao.eventos.entity.CategoriaEvento;
 import com.sarao.eventos.entity.EstadoEvento;
 import com.sarao.eventos.entity.Evento;
 import com.sarao.eventos.entity.TipoEntrada;
@@ -57,7 +61,7 @@ class CatalogoControllerTest {
 	@BeforeEach
 	void preparar() {
 		jazz = Evento.registrar(1L, "Noche de jazz", "Cuarteto", LocalDate.of(2026, 10, 4), LocalTime.of(22, 0),
-				LocalTime.of(3, 0), "Teatro Municipal", 18, 4);
+				LocalTime.of(3, 0), lugar("Teatro Municipal"), concierto(), 18, 4);
 		ReflectionTestUtils.setField(jazz, "idEvento", 5L);
 		jazz.activar();
 	}
@@ -73,7 +77,7 @@ class CatalogoControllerTest {
 
 	@Test
 	void listaSinSesionConLosDatosDeCadaTarjeta() {
-		given(catalogoService.buscar(null, null, null, 0, 12))
+		given(catalogoService.buscar(null, null, null, null, 0, 12))
 				.willReturn(new PageImpl<>(List.of(jazz), PageRequest.of(0, 12), 13));
 
 		MvcTestResult resultado = mvc.get().uri(CATALOGO).exchange();
@@ -87,6 +91,8 @@ class CatalogoControllerTest {
 		assertThat(resultado).bodyJson().extractingPath("$.contenido[0].lugar").isEqualTo("Teatro Municipal");
 		assertThat(resultado).bodyJson().extractingPath("$.contenido[0].ventaAbierta").isEqualTo(true);
 		assertThat(resultado).bodyJson().extractingPath("$.contenido[0].tieneImagen").isEqualTo(false);
+		// CU-05 RF-23
+		assertThat(resultado).bodyJson().extractingPath("$.contenido[0].categoria").isEqualTo("Concierto");
 		assertThat(resultado).bodyJson().extractingPath("$.totalElementos").isEqualTo(13);
 		assertThat(resultado).bodyJson().extractingPath("$.totalPaginas").isEqualTo(2);
 		// Lo que es del Administrador no sale en la parte pública
@@ -95,8 +101,8 @@ class CatalogoControllerTest {
 
 	@Test
 	void unPostergadoInformaSuFechaOriginal() {
-		jazz.postergar(LocalDate.of(2026, 11, 1));
-		given(catalogoService.buscar(null, null, null, 0, 12)).willReturn(new PageImpl<>(List.of(jazz)));
+		jazz.postergar(LocalDate.of(2026, 11, 1), 1L, java.time.LocalDateTime.of(2026, 9, 1, 8, 0));
+		given(catalogoService.buscar(null, null, null, null, 0, 12)).willReturn(new PageImpl<>(List.of(jazz)));
 
 		MvcTestResult resultado = mvc.get().uri(CATALOGO).exchange();
 
@@ -106,12 +112,46 @@ class CatalogoControllerTest {
 
 	@Test
 	void pasaLosFiltrosAlServicio() {
-		given(catalogoService.buscar(any(), any(), any(), anyInt(), anyInt())).willReturn(new PageImpl<>(List.of()));
+		given(catalogoService.buscar(any(), any(), any(), any(), anyInt(), anyInt())).willReturn(new PageImpl<>(List.of()));
 
 		assertThat(mvc.get().uri(CATALOGO + "?texto=jazz&desde=2026-10-01&hasta=2026-10-31&pagina=1&tamano=6")
 				.exchange()).hasStatus(HttpStatus.OK);
 
-		then(catalogoService).should().buscar("jazz", LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31), 1, 6);
+		then(catalogoService).should().buscar("jazz", LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31), null, 1, 6);
+	}
+
+	// CU-05 RF-22: el filtro por categoría llega al servicio
+	@Test
+	void pasaLaCategoriaAlServicio() {
+		given(catalogoService.buscar(any(), any(), any(), any(), anyInt(), anyInt())).willReturn(new PageImpl<>(List.of()));
+
+		assertThat(mvc.get().uri(CATALOGO + "?categoria=3").exchange()).hasStatus(HttpStatus.OK);
+
+		then(catalogoService).should().buscar(null, null, null, 3L, 0, 12);
+	}
+
+	// CU-05 RF-10 y RF-22: una categoría que no es un número es un dato inválido
+	@Test
+	void unaCategoriaQueNoEsUnNumeroSeRechaza() {
+		MvcTestResult resultado = mvc.get().uri(CATALOGO + "?categoria=conciertos").exchange();
+
+		assertThat(resultado).hasStatus(HttpStatus.BAD_REQUEST);
+		assertThat(resultado).bodyJson().extractingPath("$.codigo").isEqualTo("DATOS_INVALIDOS");
+		then(catalogoService).shouldHaveNoInteractions();
+	}
+
+	// CU-05 RF-21: las categorías se consultan sin sesión
+	@Test
+	void listaLasCategoriasSinSesion() {
+		CategoriaEvento concierto = concierto();
+		ReflectionTestUtils.setField(concierto, "idCategoria", 1L);
+		given(catalogoService.categorias()).willReturn(List.of(concierto));
+
+		MvcTestResult resultado = mvc.get().uri(CATALOGO + "/categorias").exchange();
+
+		assertThat(resultado).hasStatus(HttpStatus.OK);
+		assertThat(resultado).bodyJson().extractingPath("$[0].idCategoria").isEqualTo(1);
+		assertThat(resultado).bodyJson().extractingPath("$[0].nombre").isEqualTo("Concierto");
 	}
 
 	// RF-10: una fecha que no es ISO no llega al servicio
@@ -127,7 +167,7 @@ class CatalogoControllerTest {
 
 	@Test
 	void unRangoInvertidoSaleConElCampo() {
-		given(catalogoService.buscar(null, LocalDate.of(2026, 10, 5), LocalDate.of(2026, 10, 4), 0, 12))
+		given(catalogoService.buscar(null, LocalDate.of(2026, 10, 5), LocalDate.of(2026, 10, 4), null, 0, 12))
 				.willThrow(new CamposInvalidosException(
 						List.of(new CampoInvalido("hasta", "no puede ser anterior a la fecha desde"))));
 
@@ -194,7 +234,7 @@ class CatalogoControllerTest {
 	// RF-1: HEAD también es lectura
 	@Test
 	void headSeAtiendeSinSesion() {
-		given(catalogoService.buscar(null, null, null, 0, 12)).willReturn(new PageImpl<>(List.of()));
+		given(catalogoService.buscar(null, null, null, null, 0, 12)).willReturn(new PageImpl<>(List.of()));
 
 		assertThat(mvc.head().uri(CATALOGO).exchange()).hasStatus(HttpStatus.OK);
 	}

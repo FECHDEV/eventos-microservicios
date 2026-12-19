@@ -1,5 +1,8 @@
 package com.sarao.eventos.entity;
 
+import static com.sarao.eventos.DatosDePrueba.concierto;
+import static com.sarao.eventos.DatosDePrueba.lugar;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -18,7 +21,7 @@ class EntradaTest {
 
 	private static Reserva reserva() {
 		TipoEntrada general = TipoEntrada.registrar(Evento.registrar(1L, "Noche de jazz", null,
-				LocalDate.of(2026, 10, 4), LocalTime.of(22, 0), LocalTime.of(3, 0), "Teatro Municipal", null, null),
+				LocalDate.of(2026, 10, 4), LocalTime.of(22, 0), LocalTime.of(3, 0), lugar("Teatro Municipal"), concierto(), null, null),
 				"General", new BigDecimal("50"), 100);
 		return Reserva.crear(7L, general, 2, AHORA);
 	}
@@ -59,7 +62,7 @@ class EntradaTest {
 		assertThat(deCancelado.muestraSuCodigo()).isFalse();
 
 		Entrada dePostergado = emitida();
-		dePostergado.getTipoEntrada().getEvento().postergar(LocalDate.of(2026, 11, 8));
+		dePostergado.getTipoEntrada().getEvento().postergar(LocalDate.of(2026, 11, 8), 1L, java.time.LocalDateTime.of(2026, 9, 1, 8, 0));
 		assertThat(dePostergado.muestraSuCodigo()).isTrue();
 	}
 

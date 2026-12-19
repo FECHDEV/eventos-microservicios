@@ -13,6 +13,6 @@ public record EventoCanceladoResponse(Long idEvento, String nombre, LocalDate fe
 	public static EventoCanceladoResponse from(EventoCancelado cancelado) {
 		Evento evento = cancelado.evento();
 		return new EventoCanceladoResponse(evento.getIdEvento(), evento.getNombre(), evento.getFecha(),
-				evento.getHoraInicio(), evento.getHoraFin(), evento.getLugar(), cancelado.pendientes());
+				evento.getHoraInicio(), evento.getHoraFin(), evento.getLugar().getNombre(), cancelado.pendientes());
 	}
 }

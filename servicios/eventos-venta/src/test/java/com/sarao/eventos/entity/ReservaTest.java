@@ -1,5 +1,8 @@
 package com.sarao.eventos.entity;
 
+import static com.sarao.eventos.DatosDePrueba.concierto;
+import static com.sarao.eventos.DatosDePrueba.lugar;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -19,7 +22,7 @@ class ReservaTest {
 
 	private final TipoEntrada general = TipoEntrada.registrar(
 			Evento.registrar(1L, "Noche de jazz", null, LocalDate.of(2026, 10, 4), LocalTime.of(22, 0),
-					LocalTime.of(3, 0), "Teatro Municipal", null, null),
+					LocalTime.of(3, 0), lugar("Teatro Municipal"), concierto(), null, null),
 			"General", new BigDecimal("50"), 100);
 
 	@Test

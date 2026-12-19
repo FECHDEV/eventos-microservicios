@@ -16,6 +16,8 @@ const JAZZ_EN_EL_CATALOGO: EventoDelCatalogoResumen = {
   horaInicio: '22:00:00',
   horaFin: '03:00:00',
   lugar: 'Teatro Municipal',
+  idCategoria: 1,
+  categoria: 'Concierto',
   ventaAbierta: true,
   tieneImagen: false,
 };
@@ -39,7 +41,7 @@ const JAZZ: EventoDelCatalogo = {
   ],
 };
 
-const SIN_FILTROS: FiltrosDelCatalogo = { texto: null, desde: null, hasta: null, pagina: 0 };
+const SIN_FILTROS: FiltrosDelCatalogo = { texto: null, desde: null, hasta: null, categoria: null, pagina: 0 };
 
 describe('CatalogoService', () => {
   let servicio: CatalogoService;
@@ -79,14 +81,27 @@ describe('CatalogoService', () => {
 
   // CU-05 RF-7 a RF-9
   it('envía el texto recortado, las fechas y la página', async () => {
-    const { peticion } = pedirListado({ texto: '  jazz ', desde: '2026-10-01', hasta: '2026-10-31', pagina: 2 });
+    const { peticion } = pedirListado({ texto: '  jazz ', desde: '2026-10-01', hasta: '2026-10-31', categoria: 3, pagina: 2 });
 
     expect(peticion.request.params.get('texto')).toBe('jazz');
     expect(peticion.request.params.get('desde')).toBe('2026-10-01');
     expect(peticion.request.params.get('hasta')).toBe('2026-10-31');
+    // CU-05 RF-22
+    expect(peticion.request.params.get('categoria')).toBe('3');
     expect(peticion.request.params.get('pagina')).toBe('2');
     peticion.flush(PAGINA);
     await estable();
+  });
+
+  // CU-05 RF-21: la lista fija de categorías, pública
+  it('pide las categorías', async () => {
+    const recurso = TestBed.runInInjectionContext(() => servicio.categorias());
+    TestBed.tick();
+    const peticion = http.expectOne('/api/catalogo/categorias');
+    peticion.flush([{ idCategoria: 1, nombre: 'Concierto' }]);
+    await estable();
+
+    expect(recurso.value()).toEqual([{ idCategoria: 1, nombre: 'Concierto' }]);
   });
 
   // Un texto de espacios no filtra (CU-05, casos límite)

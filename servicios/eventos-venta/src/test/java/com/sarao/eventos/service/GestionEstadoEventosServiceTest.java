@@ -1,5 +1,8 @@
 package com.sarao.eventos.service;
 
+import static com.sarao.eventos.DatosDePrueba.concierto;
+import static com.sarao.eventos.DatosDePrueba.lugar;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
@@ -68,7 +71,7 @@ class GestionEstadoEventosServiceTest {
 
 	private Evento evento(EstadoEvento estado) {
 		Evento evento = Evento.registrar(admin, "Noche de jazz", null, FECHA, LocalTime.of(22, 0), LocalTime.of(3, 0),
-				"Teatro Municipal", null, null);
+				lugar("Teatro Municipal"), concierto(), null, null);
 		ReflectionTestUtils.setField(evento, "idEvento", 5L);
 		ReflectionTestUtils.setField(evento, "estado", estado);
 		ReflectionTestUtils.setField(evento, "ventaAbierta", estado == EstadoEvento.ACTIVO
@@ -161,7 +164,7 @@ class GestionEstadoEventosServiceTest {
 	void postergarGuardaLaFechaNuevaYLaOriginal(EstadoEvento estado) {
 		Evento evento = evento(estado);
 
-		servicio.postergar(5L, para(LocalDate.of(2026, 11, 1)));
+		servicio.postergar(5L, 7L, para(LocalDate.of(2026, 11, 1)));
 
 		assertThat(evento.getEstado()).isEqualTo(EstadoEvento.POSTERGADO);
 		assertThat(evento.getFecha()).isEqualTo(LocalDate.of(2026, 11, 1));
@@ -169,15 +172,40 @@ class GestionEstadoEventosServiceTest {
 		assertThat(evento.isVentaAbierta()).isTrue();
 	}
 
+	// CU-12 RF-34: la postergación queda registrada con quién la hizo y cuándo, según el reloj del sistema
+	@Test
+	void postergarRegistraQuienYCuando() {
+		Evento evento = evento(EstadoEvento.ACTIVO);
+
+		servicio.postergar(5L, 7L, para(LocalDate.of(2026, 11, 1)));
+
+		assertThat(evento.getPostergaciones()).singleElement().satisfies(postergacion -> {
+			assertThat(postergacion.getFechaAnterior()).isEqualTo(FECHA);
+			assertThat(postergacion.getFechaNueva()).isEqualTo(LocalDate.of(2026, 11, 1));
+			assertThat(postergacion.getIdUsuario()).isEqualTo(7L);
+			assertThat(postergacion.getFechaHora()).isEqualTo(java.time.LocalDateTime.of(2026, 9, 18, 23, 30));
+		});
+	}
+
+	// CU-12 RF-34: una postergación rechazada no queda registrada
+	@Test
+	void unaPostergacionRechazadaNoQuedaRegistrada() {
+		Evento evento = evento(EstadoEvento.ACTIVO);
+
+		assertThatThrownBy(() -> servicio.postergar(5L, 7L, para(FECHA)))
+				.isInstanceOf(CamposInvalidosException.class);
+		assertThat(evento.getPostergaciones()).isEmpty();
+	}
+
 	// RF-11: hoy se acepta; ayer no
 	@Test
 	void postergarAHoySePuedeYAAyerNo() {
 		Evento evento = evento(EstadoEvento.ACTIVO);
 
-		servicio.postergar(5L, para(HOY));
+		servicio.postergar(5L, 7L, para(HOY));
 
 		assertThat(evento.getFecha()).isEqualTo(HOY);
-		assertThatThrownBy(() -> servicio.postergar(5L, para(HOY.minusDays(1))))
+		assertThatThrownBy(() -> servicio.postergar(5L, 7L, para(HOY.minusDays(1))))
 				.isInstanceOfSatisfying(CamposInvalidosException.class, error -> assertThat(error.getErrores())
 						.containsExactly(new CampoInvalido("fecha", "no puede ser anterior a hoy")));
 	}
@@ -186,7 +214,7 @@ class GestionEstadoEventosServiceTest {
 	void postergarAUnaFechaQueLaBaseNoGuardaEs400() {
 		evento(EstadoEvento.ACTIVO);
 
-		assertThatThrownBy(() -> servicio.postergar(5L, para(LocalDate.of(10000, 1, 1))))
+		assertThatThrownBy(() -> servicio.postergar(5L, 7L, para(LocalDate.of(10000, 1, 1))))
 				.isInstanceOfSatisfying(CamposInvalidosException.class, error -> assertThat(error.getErrores())
 						.containsExactly(new CampoInvalido("fecha", "no es una fecha válida")));
 	}
@@ -196,7 +224,7 @@ class GestionEstadoEventosServiceTest {
 	void postergarALaMismaFechaEs400() {
 		Evento evento = evento(EstadoEvento.ACTIVO);
 
-		assertThatThrownBy(() -> servicio.postergar(5L, para(FECHA)))
+		assertThatThrownBy(() -> servicio.postergar(5L, 7L, para(FECHA)))
 				.isInstanceOfSatisfying(CamposInvalidosException.class, error -> assertThat(error.getErrores())
 						.containsExactly(new CampoInvalido("fecha", "debe ser distinta de la fecha actual del evento")));
 		assertThat(evento.getFechaOriginal()).isNull();
@@ -206,7 +234,7 @@ class GestionEstadoEventosServiceTest {
 	void postergarUnBorradorEs409() {
 		Evento borrador = evento(EstadoEvento.BORRADOR);
 
-		assertThatThrownBy(() -> servicio.postergar(5L, para(LocalDate.of(2026, 11, 1))))
+		assertThatThrownBy(() -> servicio.postergar(5L, 7L, para(LocalDate.of(2026, 11, 1))))
 				.isInstanceOf(CambioDeEstadoNoPermitidoException.class);
 		assertThat(borrador.getFecha()).isEqualTo(FECHA);
 	}
@@ -230,7 +258,7 @@ class GestionEstadoEventosServiceTest {
 		evento(EstadoEvento.CANCELADO);
 
 		assertThatThrownBy(() -> servicio.activar(5L)).isInstanceOf(EventoCanceladoException.class);
-		assertThatThrownBy(() -> servicio.postergar(5L, para(LocalDate.of(2026, 11, 1))))
+		assertThatThrownBy(() -> servicio.postergar(5L, 7L, para(LocalDate.of(2026, 11, 1))))
 				.isInstanceOf(EventoCanceladoException.class);
 		assertThatThrownBy(() -> servicio.cancelar(5L)).isInstanceOf(EventoCanceladoException.class);
 		assertThatThrownBy(() -> servicio.cerrarVenta(5L)).isInstanceOf(EventoCanceladoException.class);
@@ -260,10 +288,10 @@ class GestionEstadoEventosServiceTest {
 	@Test
 	void cierraSoloLasVentasQueYaVencieron() {
 		Evento vencido = Evento.registrar(admin, "Ya terminó", null, HOY.minusDays(1), LocalTime.of(10, 0),
-				LocalTime.of(18, 0), "Fexpocruz", null, null);
+				LocalTime.of(18, 0), lugar("Fexpocruz"), concierto(), null, null);
 		vencido.activar();
 		Evento enCurso = Evento.registrar(admin, "Termina de madrugada", null, HOY, LocalTime.of(22, 0),
-				LocalTime.of(3, 0), "Teatro Municipal", null, null);
+				LocalTime.of(3, 0), lugar("Teatro Municipal"), concierto(), null, null);
 		enCurso.activar();
 		ReflectionTestUtils.setField(vencido, "idEvento", 1L);
 		ReflectionTestUtils.setField(enCurso, "idEvento", 2L);
@@ -282,12 +310,12 @@ class GestionEstadoEventosServiceTest {
 	@Test
 	void noCierraUnEventoQueSeAcabaDePostergar() {
 		Evento postergado = Evento.registrar(admin, "Ya terminó", null, HOY.minusDays(1), LocalTime.of(10, 0),
-				LocalTime.of(18, 0), "Fexpocruz", null, null);
+				LocalTime.of(18, 0), lugar("Fexpocruz"), concierto(), null, null);
 		postergado.activar();
 		ReflectionTestUtils.setField(postergado, "idEvento", 1L);
 		given(eventoRepository.idsConLaVentaAbiertaHasta(HOY)).willReturn(List.of(1L));
 		// La fila que devuelve el bloqueo ya tiene la fecha nueva
-		postergado.postergar(HOY.plusDays(30));
+		postergado.postergar(HOY.plusDays(30), 1L, java.time.LocalDateTime.of(2026, 9, 1, 8, 0));
 		given(eventoRepository.findConBloqueoByIdEvento(1L)).willReturn(Optional.of(postergado));
 
 		assertThat(servicio.cerrarVentasVencidas()).isZero();

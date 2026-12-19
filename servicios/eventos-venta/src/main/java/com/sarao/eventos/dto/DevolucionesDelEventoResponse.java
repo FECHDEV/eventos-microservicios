@@ -15,7 +15,7 @@ public record DevolucionesDelEventoResponse(Long idEvento, String nombre, LocalD
 	public static DevolucionesDelEventoResponse from(DevolucionesDelEvento devoluciones) {
 		Evento evento = devoluciones.evento();
 		return new DevolucionesDelEventoResponse(evento.getIdEvento(), evento.getNombre(), evento.getFecha(),
-				evento.getHoraInicio(), evento.getHoraFin(), evento.getLugar(),
+				evento.getHoraInicio(), evento.getHoraFin(), evento.getLugar().getNombre(),
 				devoluciones.pendientes().stream().map(CompraParaDevolucionResponse::from).toList(),
 				devoluciones.devueltas().stream().map(CompraParaDevolucionResponse::from).toList());
 	}

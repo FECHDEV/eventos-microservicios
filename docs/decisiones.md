@@ -745,6 +745,28 @@ pierde `fecha_original`.
   evento suma el historial.
 - **Base existente:** hay que crear `eventos_db` de cero (sin migraciones).
 
+Al implementarlo en HU-26 (19/12/2026) se sumaron estas reglas técnicas:
+
+- **API:** `EventoRequest` suma `idCategoria` (obligatorio) y `direccionLugar` y
+  `capacidadLugar` (opcionales, solo para un lugar nuevo). `GET /api/eventos/lugares`
+  (Administrador y Organizador) alimenta el autocompletado; `GET
+  /api/catalogo/categorias` es público y `GET /api/catalogo?categoria=` filtra. Las
+  respuestas conservan `lugar` como nombre y suman `idCategoria` y `categoria`; la ficha
+  (`EventoResponse`) suma `postergaciones`. El gateway no cambia: las dos rutas caen en
+  `/api/eventos/**` y `/api/catalogo/**`.
+- **Lugar nuevo en su propia transacción** (`CreacionDeLugar`, `REQUIRES_NEW`). Si dos
+  registros crean el mismo lugar a la vez, el segundo insert espera al primero en el
+  índice único y choca; entonces se relee el lugar con una lectura con bloqueo, que en
+  MySQL ve lo confirmado y no la foto de la transacción. Si el evento fallara después,
+  el lugar queda creado: es un lugar válido para el autocompletado.
+- **Lugar, categoría y postergaciones EAGER y por lotes** (`@BatchSize`). Los DTO se
+  arman fuera de la transacción, y así una página trae todo en pocas consultas. Las
+  consultas con bloqueo de `evento` no hacen join, y el `FOR UPDATE` no alcanza a
+  `lugar`.
+- **Pruebas:** cada contexto de Spring usa su propia base H2. Con una sola, el
+  create-drop de un contexto nuevo borraba las categorías que los demás cargaron al
+  arrancar.
+
 ### `evento.fecha_original` (reemplazada el 19/12/2026)
 
 Se completaba al postergar por primera vez. `postergar()` sobrescribe `fecha`, y

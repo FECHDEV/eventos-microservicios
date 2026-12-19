@@ -1,5 +1,10 @@
 package com.sarao.eventos.repository;
 
+import static com.sarao.eventos.DatosDePrueba.concierto;
+import static com.sarao.eventos.DatosDePrueba.lugar;
+
+import static com.sarao.eventos.DatosDePrueba.persistir;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
@@ -44,8 +49,8 @@ class ReservaRepositoryTest {
 
 	@BeforeEach
 	void preparar() {
-		jazz = em.persist(evento("Noche de jazz"));
-		feria = em.persist(evento("Feria del libro"));
+		jazz = persistir(em, evento("Noche de jazz"));
+		feria = persistir(em, evento("Feria del libro"));
 		general = em.persist(TipoEntrada.registrar(jazz, "General", new BigDecimal("50"), 100));
 		vip = em.persist(TipoEntrada.registrar(jazz, "VIP", new BigDecimal("150"), 10));
 		feriaGeneral = em.persist(TipoEntrada.registrar(feria, "General", new BigDecimal("20"), 100));
@@ -53,7 +58,7 @@ class ReservaRepositoryTest {
 
 	private static Evento evento(String nombre) {
 		return Evento.registrar(1L, nombre, null, LocalDate.of(2026, 10, 4), LocalTime.of(20, 0),
-				LocalTime.of(23, 0), "Teatro Municipal", null, null);
+				LocalTime.of(23, 0), lugar("Teatro Municipal"), concierto(), null, null);
 	}
 
 	// Creada en el instante indicado: vence 10 minutos después

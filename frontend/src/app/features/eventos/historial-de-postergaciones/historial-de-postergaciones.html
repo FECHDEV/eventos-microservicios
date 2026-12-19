@@ -1,0 +1,13 @@
+@if (postergaciones().length > 0) {
+  <section aria-labelledby="titulo-historial">
+    <h2 id="titulo-historial">Historial de postergaciones</h2>
+    <ol class="historial">
+      @for (postergacion of postergaciones(); track $index) {
+        <li>
+          <span class="numero">{{ fecha(postergacion.fechaAnterior) }} → {{ fecha(postergacion.fechaNueva) }}</span>
+          <span class="cuando">Postergado el <span class="numero">{{ momento(postergacion.fechaHora) }}</span></span>
+        </li>
+      }
+    </ol>
+  </section>
+}

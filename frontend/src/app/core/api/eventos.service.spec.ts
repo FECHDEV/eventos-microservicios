@@ -19,6 +19,9 @@ const JAZZ: Evento = {
   horaInicio: '22:00:00',
   horaFin: '03:00:00',
   lugar: 'Teatro Municipal',
+  idCategoria: 1,
+  categoria: 'Concierto',
+  postergaciones: [],
   restriccionEdad: 18,
   limiteCompra: 4,
   estado: 'BORRADOR',
@@ -33,6 +36,8 @@ const JAZZ_EN_LA_LISTA: EventoResumen = {
   horaInicio: '22:00:00',
   horaFin: '03:00:00',
   lugar: 'Teatro Municipal',
+  idCategoria: 1,
+  categoria: 'Concierto',
   estado: 'BORRADOR',
   ventaAbierta: false,
   tieneImagen: false,
@@ -53,6 +58,9 @@ const DATOS: DatosDeEvento = {
   horaInicio: '22:00',
   horaFin: '03:00',
   lugar: 'Teatro Municipal',
+  idCategoria: 1,
+  direccionLugar: null,
+  capacidadLugar: null,
   restriccionEdad: 18,
   limiteCompra: 4,
 };
@@ -140,6 +148,17 @@ describe('EventosService', () => {
       TestBed.tick();
 
       http.expectNone(() => true);
+    });
+
+    // CU-10 RF-35
+    it('pide los lugares registrados', async () => {
+      const recurso = TestBed.runInInjectionContext(() => servicio.lugares());
+      TestBed.tick();
+      const lugares = [{ idLugar: 3, nombre: 'Teatro Municipal', direccion: null, capacidad: 800 }];
+      http.expectOne('/api/eventos/lugares').flush(lugares);
+      await estable();
+
+      expect(recurso.value()).toEqual(lugares);
     });
 
     it('pide los tipos de entrada del evento', async () => {

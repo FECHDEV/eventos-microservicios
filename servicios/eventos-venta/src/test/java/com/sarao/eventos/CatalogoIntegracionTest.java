@@ -39,6 +39,7 @@ class CatalogoIntegracionTest {
 	@AfterEach
 	void limpiar() {
 		jdbc.update("DELETE FROM tipo_entrada");
+		jdbc.update("DELETE FROM postergacion");
 		jdbc.update("DELETE FROM evento");
 	}
 
@@ -51,7 +52,7 @@ class CatalogoIntegracionTest {
 
 	private Integer registrar(String nombre, String lugar, LocalDate fecha) throws Exception {
 		MvcTestResult alta = post("/api/eventos", """
-				{"nombre":"%s","fecha":"%s","horaInicio":"20:00","horaFin":"23:00","lugar":"%s"}
+				{"nombre":"%s","fecha":"%s","horaInicio":"20:00","horaFin":"23:00","lugar":"%s","idCategoria":1}
 				""".formatted(nombre, fecha, lugar));
 		assertThat(alta).hasStatus(HttpStatus.CREATED);
 		return JsonPath.read(alta.getResponse().getContentAsString(), "$.idEvento");
@@ -149,5 +150,33 @@ class CatalogoIntegracionTest {
 		assertThat(imagen).hasContentType(MediaType.IMAGE_PNG);
 		assertThat(mvc.get().uri("/api/catalogo/" + borrador + "/imagen").exchange())
 				.hasStatus(HttpStatus.NOT_FOUND);
+	}
+
+	// CU-05 RF-21 a RF-23: el filtro por categoría, combinado con el texto, sin ampliar lo visible; una categoría que no
+	// existe no trae nada
+	@Test
+	void filtraPorCategoria() throws Exception {
+		Integer jazz = activo("Noche de jazz", "Teatro Municipal", HOY.plusDays(3));
+		Integer obra = registrar("Obra de jazz", "Teatro Municipal", HOY.plusDays(4));
+		assertThat(mvc.put().uri("/api/eventos/{id}", obra).with(administrador())
+				.contentType(MediaType.APPLICATION_JSON).content("""
+						{"nombre":"Obra de jazz","fecha":"%s","horaInicio":"20:00","horaFin":"23:00","lugar":"Teatro Municipal","idCategoria":2}
+						""".formatted(HOY.plusDays(4))).exchange()).hasStatusOk();
+		assertThat(post("/api/eventos/" + obra + "/tipos-entrada",
+				"{\"nombre\":\"General\",\"precio\":50.00,\"cantidadTotal\":100}")).hasStatus(HttpStatus.CREATED);
+		assertThat(post("/api/eventos/" + obra + "/activacion", null)).hasStatus(HttpStatus.OK);
+		registrar("Borrador de teatro", "Teatro Municipal", HOY.plusDays(5));
+
+		assertThat(nombresDelCatalogo("?categoria=2")).containsExactly("Obra de jazz");
+		assertThat(nombresDelCatalogo("?categoria=1&texto=jazz")).containsExactly("Noche de jazz");
+		assertThat(nombresDelCatalogo("?texto=jazz")).containsExactly("Noche de jazz", "Obra de jazz");
+		assertThat(nombresDelCatalogo("?categoria=999")).isEmpty();
+
+		MvcTestResult detalle = mvc.get().uri("/api/catalogo/{id}", jazz).exchange();
+		assertThat(detalle).bodyJson().extractingPath("$.categoria").isEqualTo("Concierto");
+		MvcTestResult categorias = mvc.get().uri("/api/catalogo/categorias").exchange();
+		assertThat(categorias).hasStatusOk();
+		List<String> nombres = JsonPath.read(categorias.getResponse().getContentAsString(), "$[*].nombre");
+		assertThat(nombres).containsExactly("Concierto", "Conferencia", "Deporte", "Feria", "Otro", "Teatro");
 	}
 }

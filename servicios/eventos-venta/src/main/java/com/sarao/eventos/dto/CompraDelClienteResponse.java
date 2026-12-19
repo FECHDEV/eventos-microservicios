@@ -19,7 +19,7 @@ public record CompraDelClienteResponse(Long idReserva, Long idEvento, String nom
 		Evento evento = compra.evento();
 		List<Entrada> entradas = compra.entradas();
 		return new CompraDelClienteResponse(compra.reserva().getIdReserva(), evento.getIdEvento(), evento.getNombre(),
-				evento.getFecha(), evento.getHoraInicio(), evento.getHoraFin(), evento.getLugar(), evento.getEstado(),
+				evento.getFecha(), evento.getHoraInicio(), evento.getHoraFin(), evento.getLugar().getNombre(), evento.getEstado(),
 				compra.tipo().getNombre(), entradas.size(),
 				IntStream.range(0, entradas.size())
 						.mapToObj(i -> new EntradaDeLaCompraResponse(entradas.get(i).getIdEntrada(), i + 1,

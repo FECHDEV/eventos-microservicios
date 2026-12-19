@@ -15,7 +15,7 @@ h1 {
 // Texto, desde, hasta y los botones en una fila; en el celular, apilados
 .filtros {
 	display: grid;
-	grid-template-columns: minmax(200px, 2fr) repeat(2, minmax(140px, 1fr)) auto;
+	grid-template-columns: minmax(200px, 2fr) repeat(3, minmax(140px, 1fr)) auto;
 	align-items: start;
 	gap: var(--sarao-espacio-3);
 }

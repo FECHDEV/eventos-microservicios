@@ -4,9 +4,11 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { vi } from 'vitest';
 
+import { CatalogoService } from '../../../core/api/catalogo.service';
 import { EventosService } from '../../../core/api/eventos.service';
+import { Categoria } from '../../../core/modelos/catalogo';
 import { ErrorApi } from '../../../core/modelos/error-api';
-import { DatosDeEvento, Evento } from '../../../core/modelos/evento';
+import { DatosDeEvento, Evento, Lugar } from '../../../core/modelos/evento';
 import { EventoActual } from '../evento-actual';
 import { DatosEventoPage } from './datos-evento.page';
 
@@ -20,6 +22,9 @@ const JAZZ: Evento = {
   horaInicio: '22:00:00',
   horaFin: '03:00:00',
   lugar: 'Teatro Municipal',
+  idCategoria: 1,
+  categoria: 'Concierto',
+  postergaciones: [],
   restriccionEdad: 18,
   limiteCompra: 4,
   estado: 'BORRADOR',
@@ -70,6 +75,27 @@ class EventosFalso {
   imagen() {
     return new RecursoFalso<Blob>();
   }
+
+  // CU-10 RF-35: los lugares ya registrados
+  readonly recursoDeLugares = new RecursoFalso<Lugar[]>();
+  lugares() {
+    this.recursoDeLugares.value.set([
+      { idLugar: 3, nombre: 'Teatro Municipal', direccion: 'Calle Sucre 10', capacidad: 800 },
+    ]);
+    return this.recursoDeLugares;
+  }
+}
+
+// CU-10 RF-30: la lista fija de categorías
+class CatalogoFalso {
+  categorias() {
+    const recurso = new RecursoFalso<Categoria[]>();
+    recurso.value.set([
+      { idCategoria: 1, nombre: 'Concierto' },
+      { idCategoria: 2, nombre: 'Teatro' },
+    ]);
+    return recurso;
+  }
 }
 
 // Lo que la pestaña usa de la ficha
@@ -119,6 +145,7 @@ describe('DatosEventoPage', () => {
           },
         ]),
         { provide: EventosService, useValue: eventos },
+        { provide: CatalogoService, useValue: new CatalogoFalso() },
       ],
     });
     harness = await RouterTestingHarness.create();
@@ -162,8 +189,17 @@ describe('DatosEventoPage', () => {
     await asentar();
   }
 
+  async function elegir(id: string, valor: string) {
+    const control = campo<HTMLSelectElement>(id);
+    control.value = valor;
+    control.dispatchEvent(new Event('input'));
+    control.dispatchEvent(new Event('change'));
+    await harness.fixture.whenStable();
+  }
+
   async function llenarNuevo() {
     await escribir('nombre', 'Feria del libro');
+    await elegir('idCategoria', '1');
     await escribir('fecha', '2026-10-12');
     await escribir('horaInicio', '10:00');
     await escribir('horaFin', '18:00');
@@ -186,11 +222,74 @@ describe('DatosEventoPage', () => {
           horaInicio: '10:00',
           horaFin: '18:00',
           lugar: 'Fexpocruz',
+          idCategoria: 1,
+          direccionLugar: null,
+          capacidadLugar: null,
           restriccionEdad: null,
           limiteCompra: null,
         },
       ]);
       expect(TestBed.inject(Router).url).toBe('/eventos/7/tipos');
+    });
+
+    // CU-10 RF-30: la categoría es obligatoria y sale de la lista fija
+    it('pide la categoría y ofrece las de la lista fija', async () => {
+      await abrir('/eventos/nuevo');
+      await llenarNuevo();
+      await elegir('idCategoria', '');
+
+      await enviar();
+
+      expect(eventos.registrados).toEqual([]);
+      expect(texto()).toContain('Elige la categoría del evento.');
+      const opciones = Array.from(campo<HTMLSelectElement>('idCategoria').options).map((opcion) => opcion.text);
+      expect(opciones).toEqual(['Elige una categoría', 'Concierto', 'Teatro']);
+    });
+
+    // CU-10 RF-31, RF-32 y RF-35: los registrados se ofrecen para elegir; uno nuevo
+    // pide dirección y capacidad, que viajan con el evento
+    it('un lugar nuevo pide dirección y capacidad; uno registrado, no', async () => {
+      await abrir('/eventos/nuevo');
+      await llenarNuevo();
+      const opciones = Array.from(pantalla().querySelectorAll('#lugares-registrados option')).map((opcion) =>
+        opcion.getAttribute('value'),
+      );
+      expect(opciones).toEqual(['Teatro Municipal']);
+      expect(campo('lugar').getAttribute('list')).toBe('lugares-registrados');
+
+      await escribir('lugar', '  teatro municipal ');
+      expect(campo('direccionLugar')).toBeNull();
+      expect(campo('capacidadLugar')).toBeNull();
+
+      await escribir('lugar', 'Estadio Nuevo');
+      expect(texto()).toContain('Es un lugar nuevo');
+      await escribir('direccionLugar', 'Av. Grigotá');
+      await escribir('capacidadLugar', '0');
+      await enviar();
+      expect(eventos.registrados).toEqual([]);
+      expect(texto()).toContain('La capacidad es de 1 persona o más.');
+
+      await escribir('capacidadLugar', '40000');
+      await enviar();
+      expect(eventos.registrados[0]).toMatchObject({
+        lugar: 'Estadio Nuevo',
+        direccionLugar: 'Av. Grigotá',
+        capacidadLugar: 40000,
+      });
+    });
+
+    // CU-10 RF-32: una capacidad inválida escrita para un lugar nuevo no frena si al
+    // final se elige uno registrado
+    it('los datos de lugar nuevo no cuentan si se elige uno registrado', async () => {
+      await abrir('/eventos/nuevo');
+      await llenarNuevo();
+      await escribir('lugar', 'Estadio Nuevo');
+      await escribir('capacidadLugar', 'muchos');
+      await escribir('lugar', 'Teatro Municipal');
+
+      await enviar();
+
+      expect(eventos.registrados.length).toBe(1);
     });
 
     // RF-8: se avisa antes de enviar, con el foco en el primero a corregir
@@ -204,6 +303,7 @@ describe('DatosEventoPage', () => {
       expect(texto()).toContain('Escribe el nombre del evento.');
       expect(texto()).toContain('Elige la fecha del evento.');
       expect(texto()).toContain('Escribe el lugar.');
+      expect(texto()).toContain('Elige la categoría del evento.');
       expect(document.activeElement).toBe(campo('nombre'));
     });
 

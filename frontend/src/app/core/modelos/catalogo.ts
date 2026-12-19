@@ -11,8 +11,16 @@ export interface EventoDelCatalogoResumen {
 	horaInicio: string;
 	horaFin: string;
 	lugar: string;
+	idCategoria: number;
+	categoria: string;
 	ventaAbierta: boolean;
 	tieneImagen: boolean;
+}
+
+// Una categoría de evento, de la lista fija (CU-05 RF-21, CategoriaResponse)
+export interface Categoria {
+	idCategoria: number;
+	nombre: string;
 }
 
 // Un tipo de entrada: si quedan, no cuántas (TipoEntradaCatalogoResponse)
@@ -31,10 +39,12 @@ export interface EventoDelCatalogo extends EventoDelCatalogoResumen {
 	tiposEntrada: TipoEntradaDelCatalogo[];
 }
 
-// Lo que el cliente busca: texto y fechas ISO (yyyy-MM-dd), o null si no filtra
+// Lo que el cliente busca: texto, fechas ISO (yyyy-MM-dd) y el id de una
+// categoría, o null si no filtra
 export interface FiltrosDelCatalogo {
 	texto: string | null;
 	desde: string | null;
 	hasta: string | null;
+	categoria: number | null;
 	pagina: number;
 }

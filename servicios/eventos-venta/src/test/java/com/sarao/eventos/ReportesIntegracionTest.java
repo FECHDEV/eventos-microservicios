@@ -117,7 +117,7 @@ class ReportesIntegracionTest {
 		// Un evento de hoy con un tipo; Ana compra 2 entradas (pago 41), usa una y devuelve otra
 		MvcTestResult alta = mvc.post().uri("/api/eventos").with(admin).contentType(MediaType.APPLICATION_JSON)
 				.content("""
-						{"nombre":"Noche de jazz","fecha":"%s","horaInicio":"20:00","horaFin":"23:00","lugar":"Teatro"}
+						{"nombre":"Noche de jazz","fecha":"%s","horaInicio":"20:00","horaFin":"23:00","lugar":"Teatro","idCategoria":1}
 						""".formatted(HOY.plusDays(5))).exchange();
 		idEvento = JsonPath.read(alta.getResponse().getContentAsString(), "$.idEvento");
 		MvcTestResult tipo = mvc.post().uri("/api/eventos/" + idEvento + "/tipos-entrada").with(admin)
@@ -147,6 +147,7 @@ class ReportesIntegracionTest {
 		jdbc.update("DELETE FROM entrada");
 		jdbc.update("DELETE FROM reserva");
 		jdbc.update("DELETE FROM tipo_entrada");
+		jdbc.update("DELETE FROM postergacion");
 		jdbc.update("DELETE FROM evento");
 	}
 
@@ -211,7 +212,7 @@ class ReportesIntegracionTest {
 	void sinResultadosNoSeRegistra() throws Exception {
 		MvcTestResult otro = mvc.post().uri("/api/eventos").with(admin).contentType(MediaType.APPLICATION_JSON)
 				.content("""
-						{"nombre":"Tango","fecha":"%s","horaInicio":"20:00","horaFin":"23:00","lugar":"Teatro"}
+						{"nombre":"Tango","fecha":"%s","horaInicio":"20:00","horaFin":"23:00","lugar":"Teatro","idCategoria":1}
 						""".formatted(HOY.plusDays(5))).exchange();
 		int tango = JsonPath.read(otro.getResponse().getContentAsString(), "$.idEvento");
 

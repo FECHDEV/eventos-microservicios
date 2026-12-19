@@ -9,6 +9,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -47,12 +52,13 @@ class GestionEventosIntegracionTest {
 	@AfterEach
 	void limpiar() {
 		jdbc.update("DELETE FROM tipo_entrada");
+		jdbc.update("DELETE FROM postergacion");
 		jdbc.update("DELETE FROM evento");
 	}
 
 	private static String evento(String nombre, LocalDate fecha, String inicio, String fin) {
 		return """
-				{"nombre":"%s","fecha":"%s","horaInicio":"%s","horaFin":"%s","lugar":"Teatro Municipal"}
+				{"nombre":"%s","fecha":"%s","horaInicio":"%s","horaFin":"%s","lugar":"Teatro Municipal","idCategoria":1}
 				""".formatted(nombre, fecha, inicio, fin);
 	}
 
@@ -186,5 +192,90 @@ class GestionEventosIntegracionTest {
 		try (var archivos = Files.list(carpetaImagenes)) {
 			return archivos.count();
 		}
+	}
+
+	// --- Lugar y categoría (HU-26) ---
+
+	private String conLugar(String nombre, String lugar, String extra) {
+		return """
+				{"nombre":"%s","fecha":"%s","horaInicio":"20:00","horaFin":"23:00","lugar":"%s","idCategoria":2%s}
+				""".formatted(nombre, LocalDate.now(ZoneId.of("America/La_Paz")).plusDays(5), lugar, extra);
+	}
+
+	private int lugaresLlamados(String nombre) {
+		return jdbc.queryForObject("SELECT COUNT(*) FROM lugar WHERE LOWER(nombre) = LOWER(?)", Integer.class, nombre);
+	}
+
+	// CU-10 RF-31 y RF-32: el mismo nombre con otras mayúsculas y espacios es el mismo lugar, que conserva los datos con
+	// que se creó; RF-35: la lista de lugares lo trae una vez
+	@Test
+	void elMismoLugarConOtrasMayusculasEsElMismo() throws Exception {
+		Integer primero = registrarYObtenerId(conLugar("Jazz", "Casa de la Cultura",
+				",\"direccionLugar\":\"Av. Monseñor Rivero 1\",\"capacidadLugar\":350"));
+		Integer segundo = registrarYObtenerId(conLugar("Tango", "  casa de la CULTURA ",
+				",\"direccionLugar\":\"Otra\",\"capacidadLugar\":5"));
+
+		assertThat(lugaresLlamados("Casa de la Cultura")).isEqualTo(1);
+		assertThat(jdbc.queryForObject("SELECT COUNT(DISTINCT id_lugar) FROM evento WHERE id_evento IN (?, ?)",
+				Integer.class, primero, segundo)).isEqualTo(1);
+		MvcTestResult ficha = mvc.get().uri("/api/eventos/{id}", segundo).with(administrador()).exchange();
+		assertThat(ficha).bodyJson().extractingPath("$.lugar").isEqualTo("Casa de la Cultura");
+		// CU-10 RF-30 y RF-36: la categoría elegida (la segunda de la lista fija, Teatro)
+		assertThat(ficha).bodyJson().extractingPath("$.idCategoria").isEqualTo(2);
+		assertThat(ficha).bodyJson().extractingPath("$.categoria").isEqualTo("Teatro");
+
+		MvcTestResult lugares = mvc.get().uri("/api/eventos/lugares").with(administrador()).exchange();
+		assertThat(lugares).hasStatusOk();
+		List<String> nombres = JsonPath.read(lugares.getResponse().getContentAsString(), "$[*].nombre");
+		assertThat(nombres).containsOnlyOnce("Casa de la Cultura");
+		assertThat(nombres).isSorted();
+		List<Integer> capacidades = JsonPath.read(lugares.getResponse().getContentAsString(),
+				"$[?(@.nombre == 'Casa de la Cultura')].capacidad");
+		assertThat(capacidades).containsExactly(350);
+	}
+
+	// CU-10 RF-30: una categoría que no existe no guarda el evento ni crea su lugar
+	@Test
+	void unaCategoriaInexistenteNoGuardaNada() {
+		MvcTestResult alta = registrar(conLugar("Jazz", "Lugar que no debe crearse", "").replace("\"idCategoria\":2",
+				"\"idCategoria\":999"));
+
+		assertThat(alta).hasStatus(HttpStatus.BAD_REQUEST);
+		assertThat(alta).bodyJson().extractingPath("$.errores[0].campo").isEqualTo("idCategoria");
+		assertThat(lugaresLlamados("Lugar que no debe crearse")).isZero();
+	}
+
+	// CU-10 RF-33: la capacidad del lugar es informativa: los tipos de entrada pueden sumar más
+	@Test
+	void laCapacidadDelLugarNoLimitaLosTipos() throws Exception {
+		Integer id = registrarYObtenerId(conLugar("Jazz", "Salón chico", ",\"capacidadLugar\":10"));
+
+		MvcTestResult tipo = mvc.post().uri("/api/eventos/{id}/tipos-entrada", id).with(administrador())
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"nombre\":\"General\",\"precio\":50.00,\"cantidadTotal\":500}").exchange();
+
+		assertThat(tipo).hasStatus(HttpStatus.CREATED);
+	}
+
+	// CU-10 RF-34: dos registros a la vez con el mismo lugar nuevo crean un solo lugar
+	@Test
+	void dosRegistrosALaVezConElMismoLugarNuevoCreanUnoSolo() throws Exception {
+		ExecutorService hilos = Executors.newFixedThreadPool(4);
+		CountDownLatch largada = new CountDownLatch(1);
+		try {
+			List<Future<MvcTestResult>> altas = List.of("A", "B", "C", "D").stream()
+					.map(nombre -> hilos.submit(() -> {
+						largada.await();
+						return registrar(conLugar(nombre, "Estadio Nuevo", ""));
+					})).toList();
+			largada.countDown();
+			for (Future<MvcTestResult> alta : altas) {
+				assertThat(alta.get()).hasStatus(HttpStatus.CREATED);
+			}
+		} finally {
+			hilos.shutdown();
+		}
+
+		assertThat(lugaresLlamados("Estadio Nuevo")).isEqualTo(1);
 	}
 }

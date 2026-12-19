@@ -14,8 +14,10 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import com.sarao.eventos.dto.EventoRequest;
+import com.sarao.eventos.entity.CategoriaEvento;
 import com.sarao.eventos.entity.EstadoEvento;
 import com.sarao.eventos.entity.Evento;
+import com.sarao.eventos.entity.Lugar;
 import com.sarao.eventos.exception.CamposInvalidosException;
 import com.sarao.eventos.exception.CamposInvalidosException.CampoInvalido;
 import com.sarao.eventos.exception.EventoCanceladoException;
@@ -24,6 +26,7 @@ import com.sarao.eventos.exception.FechaNoModificableException;
 import com.sarao.eventos.exception.ImagenDemasiadoGrandeException;
 import com.sarao.eventos.exception.ImagenInvalidaException;
 import com.sarao.eventos.exception.ImagenNoEncontradaException;
+import com.sarao.eventos.repository.CategoriaEventoRepository;
 import com.sarao.eventos.repository.EventoRepository;
 import lombok.RequiredArgsConstructor;
 
@@ -40,6 +43,8 @@ public class GestionEventosService {
 	static final int BYTES_MAXIMOS_IMAGEN = 2 * 1024 * 1024;
 
 	private final EventoRepository eventoRepository;
+	private final CategoriaEventoRepository categoriaRepository;
+	private final Lugares lugares;
 	private final AlmacenImagenes almacenImagenes;
 	private final Clock clock;
 
@@ -57,12 +62,15 @@ public class GestionEventosService {
 		return buscar(idEvento);
 	}
 
+	// El lugar se resuelve al final, con todo lo demás ya validado: si es nuevo se crea en su propia transacción
+	// (Lugares.resolver)
 	@Transactional
 	public Evento registrar(Long idAdministrador, EventoRequest solicitud) {
-		validarHorario(solicitud, true);
+		CategoriaEvento categoria = validar(solicitud, true);
+		Lugar lugar = resolverLugar(solicitud);
 		Evento evento = Evento.registrar(idAdministrador, solicitud.nombre(),
 				solicitud.descripcion(), solicitud.fecha(), solicitud.horaInicio(), solicitud.horaFin(),
-				solicitud.lugar(), solicitud.restriccionEdad(), solicitud.limiteCompra());
+				lugar, categoria, solicitud.restriccionEdad(), solicitud.limiteCompra());
 		return eventoRepository.save(evento);
 	}
 
@@ -74,9 +82,10 @@ public class GestionEventosService {
 				&& !evento.permiteCambiarElHorario()) {
 			throw new FechaNoModificableException();
 		}
-		validarHorario(solicitud, !solicitud.fecha().equals(evento.getFecha()));
+		CategoriaEvento categoria = validar(solicitud, !solicitud.fecha().equals(evento.getFecha()));
+		Lugar lugar = resolverLugar(solicitud);
 		evento.actualizar(solicitud.nombre(), solicitud.descripcion(), solicitud.fecha(), solicitud.horaInicio(),
-				solicitud.horaFin(), solicitud.lugar(), solicitud.restriccionEdad(), solicitud.limiteCompra());
+				solicitud.horaFin(), lugar, categoria, solicitud.restriccionEdad(), solicitud.limiteCompra());
 		return evento;
 	}
 
@@ -151,10 +160,20 @@ public class GestionEventosService {
 		return eventoRepository.findById(idEvento).orElseThrow(EventoNoEncontradoException::new);
 	}
 
-	// La fecha contra hoy solo cuando se elige una fecha (RF-10, RF-21); las horas siempre (RF-11). Se juntan los dos
-	// errores para indicar todos los campos a corregir de una vez (FA-01)
-	private void validarHorario(EventoRequest solicitud, boolean validarFecha) {
+	private Lugar resolverLugar(EventoRequest solicitud) {
+		return lugares.resolver(solicitud.lugar(), solicitud.direccionLugar(), solicitud.capacidadLugar());
+	}
+
+	// La fecha contra hoy solo cuando se elige una fecha (RF-10, RF-21); las horas siempre (RF-11); la categoría tiene
+	// que ser una de la lista fija (RF-30). Se juntan los errores para indicar todos los campos a corregir de una vez
+	// (FA-01)
+	private CategoriaEvento validar(EventoRequest solicitud, boolean validarFecha) {
 		List<CampoInvalido> errores = new ArrayList<>();
+		CategoriaEvento categoria = solicitud.idCategoria() == null ? null
+				: categoriaRepository.findById(solicitud.idCategoria()).orElse(null);
+		if (categoria == null) {
+			errores.add(new CampoInvalido("idCategoria", "no existe"));
+		}
 		if (validarFecha && solicitud.fecha().isBefore(LocalDate.now(clock))) {
 			errores.add(new CampoInvalido("fecha", "no puede ser anterior a hoy"));
 		}
@@ -167,5 +186,6 @@ public class GestionEventosService {
 		if (!errores.isEmpty()) {
 			throw new CamposInvalidosException(errores);
 		}
+		return categoria;
 	}
 }

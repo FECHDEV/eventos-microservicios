@@ -86,6 +86,7 @@ class ReservaIntegracionTest {
 		jdbc.update("DELETE FROM entrada");
 		jdbc.update("DELETE FROM reserva");
 		jdbc.update("DELETE FROM tipo_entrada");
+		jdbc.update("DELETE FROM postergacion");
 		jdbc.update("DELETE FROM evento");
 	}
 
@@ -100,7 +101,7 @@ class ReservaIntegracionTest {
 		String opcionales = (restriccionEdad == null ? "" : ",\"restriccionEdad\":" + restriccionEdad)
 				+ (limiteCompra == null ? "" : ",\"limiteCompra\":" + limiteCompra);
 		MvcTestResult alta = postComoAdmin("/api/eventos", """
-				{"nombre":"Noche de jazz","fecha":"%s","horaInicio":"20:00","horaFin":"23:00","lugar":"Teatro"%s}
+				{"nombre":"Noche de jazz","fecha":"%s","horaInicio":"20:00","horaFin":"23:00","lugar":"Teatro","idCategoria":1%s}
 				""".formatted(HOY.plusDays(5), opcionales));
 		assertThat(alta).hasStatus(HttpStatus.CREATED);
 		Integer idEvento = JsonPath.read(alta.getResponse().getContentAsString(), "$.idEvento");

@@ -1,5 +1,6 @@
 package com.sarao.eventos.controller;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -27,9 +28,9 @@ public class EstadoEventosController {
 	}
 
 	@PostMapping("/postergacion")
-	public EventoResponse postergar(@PathVariable Long idEvento,
+	public EventoResponse postergar(@PathVariable Long idEvento, @AuthenticationPrincipal Long idUsuario,
 			@Valid @RequestBody PostergacionRequest solicitud) {
-		return EventoResponse.from(gestionEstadoEventosService.postergar(idEvento, solicitud));
+		return EventoResponse.from(gestionEstadoEventosService.postergar(idEvento, idUsuario, solicitud));
 	}
 
 	@PostMapping("/cancelacion")

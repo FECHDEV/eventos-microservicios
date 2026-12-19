@@ -1,5 +1,8 @@
 package com.sarao.eventos.service;
 
+import static com.sarao.eventos.DatosDePrueba.concierto;
+import static com.sarao.eventos.DatosDePrueba.lugar;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -37,6 +40,7 @@ import com.sarao.eventos.exception.CamposInvalidosException;
 import com.sarao.eventos.exception.CamposInvalidosException.CampoInvalido;
 import com.sarao.eventos.exception.EventoNoEncontradoException;
 import com.sarao.eventos.exception.ImagenNoEncontradaException;
+import com.sarao.eventos.repository.CategoriaEventoRepository;
 import com.sarao.eventos.repository.EventoRepository;
 import com.sarao.eventos.repository.TipoEntradaRepository;
 
@@ -54,6 +58,9 @@ class CatalogoServiceTest {
 	private EventoRepository eventoRepository;
 
 	@Mock
+	private CategoriaEventoRepository categoriaRepository;
+
+	@Mock
 	private TipoEntradaRepository tipoEntradaRepository;
 
 	@Mock
@@ -66,20 +73,20 @@ class CatalogoServiceTest {
 
 	@BeforeEach
 	void crearServicio() {
-		servicio = new CatalogoService(eventoRepository, tipoEntradaRepository, almacenImagenes, liberacionDeReservas,
+		servicio = new CatalogoService(eventoRepository, categoriaRepository, tipoEntradaRepository, almacenImagenes, liberacionDeReservas,
 				RELOJ);
 	}
 
 	private static Evento evento(EstadoEvento estado, LocalDate fecha) {
 		Evento evento = Evento.registrar(1L, "Noche de jazz", "Cuarteto", fecha, LocalTime.of(22, 0),
-				LocalTime.of(3, 0), "Teatro Municipal", 18, 4);
+				LocalTime.of(3, 0), lugar("Teatro Municipal"), concierto(), 18, 4);
 		ReflectionTestUtils.setField(evento, "idEvento", 5L);
 		ReflectionTestUtils.setField(evento, "estado", estado);
 		return evento;
 	}
 
 	private void catalogoVacio() {
-		given(eventoRepository.buscarEnElCatalogo(any(), any(), any(), any(), any(), any(), any(), any()))
+		given(eventoRepository.buscarEnElCatalogo(any(), any(), any(), any(), any(), any(), any(), any(), any()))
 				.willReturn(Page.empty());
 	}
 
@@ -89,30 +96,30 @@ class CatalogoServiceTest {
 	void buscaLosVisiblesConElRelojDeLaPaz() {
 		catalogoVacio();
 
-		servicio.buscar(null, null, null, 0, 12);
+		servicio.buscar(null, null, null, null, 0, 12);
 
 		then(eventoRepository).should().buscarEnElCatalogo(VISIBLES, HOY, HOY.minusDays(1), LocalTime.of(23, 30), null,
-				null, null, PageRequest.of(0, 12, ORDEN));
+				null, null, null, PageRequest.of(0, 12, ORDEN));
 	}
 
 	@Test
 	void elTextoSeRecortaPasaAMinusculasYSeEscapa() {
 		catalogoVacio();
 
-		servicio.buscar("  100% Jazz_Club!  ", null, null, 0, 12);
+		servicio.buscar("  100% Jazz_Club!  ", null, null, null, 0, 12);
 
 		then(eventoRepository).should().buscarEnElCatalogo(VISIBLES, HOY, HOY.minusDays(1), LocalTime.of(23, 30),
-				"%100!% jazz!_club!!%", null, null, PageRequest.of(0, 12, ORDEN));
+				"%100!% jazz!_club!!%", null, null, null, PageRequest.of(0, 12, ORDEN));
 	}
 
 	@Test
 	void unTextoVacioNoFiltra() {
 		catalogoVacio();
 
-		servicio.buscar("   ", null, null, 0, 12);
+		servicio.buscar("   ", null, null, null, 0, 12);
 
 		then(eventoRepository).should().buscarEnElCatalogo(VISIBLES, HOY, HOY.minusDays(1), LocalTime.of(23, 30), null,
-				null, null, PageRequest.of(0, 12, ORDEN));
+				null, null, null, PageRequest.of(0, 12, ORDEN));
 	}
 
 	@Test
@@ -121,10 +128,10 @@ class CatalogoServiceTest {
 		LocalDate desde = LocalDate.of(2026, 10, 1);
 		LocalDate hasta = LocalDate.of(2026, 10, 31);
 
-		servicio.buscar(null, desde, hasta, 0, 12);
+		servicio.buscar(null, desde, hasta, null, 0, 12);
 
 		then(eventoRepository).should().buscarEnElCatalogo(VISIBLES, HOY, HOY.minusDays(1), LocalTime.of(23, 30), null,
-				desde, hasta, PageRequest.of(0, 12, ORDEN));
+				desde, hasta, null, PageRequest.of(0, 12, ORDEN));
 	}
 
 	@Test
@@ -132,16 +139,16 @@ class CatalogoServiceTest {
 		catalogoVacio();
 		LocalDate dia = LocalDate.of(2026, 10, 4);
 
-		servicio.buscar(null, dia, dia, 0, 12);
+		servicio.buscar(null, dia, dia, null, 0, 12);
 
 		then(eventoRepository).should().buscarEnElCatalogo(VISIBLES, HOY, HOY.minusDays(1), LocalTime.of(23, 30), null,
-				dia, dia, PageRequest.of(0, 12, ORDEN));
+				dia, dia, null, PageRequest.of(0, 12, ORDEN));
 	}
 
 	// RF-10
 	@Test
 	void rechazaUnRangoInvertido() {
-		assertThatThrownBy(() -> servicio.buscar(null, LocalDate.of(2026, 10, 5), LocalDate.of(2026, 10, 4), 0, 12))
+		assertThatThrownBy(() -> servicio.buscar(null, LocalDate.of(2026, 10, 5), LocalDate.of(2026, 10, 4), null, 0, 12))
 				.isInstanceOfSatisfying(CamposInvalidosException.class, error -> assertThat(error.getErrores())
 						.containsExactly(new CampoInvalido("hasta", "no puede ser anterior a la fecha desde")));
 		then(eventoRepository).shouldHaveNoInteractions();
@@ -149,7 +156,7 @@ class CatalogoServiceTest {
 
 	@Test
 	void rechazaUnTextoDeMasDe200Caracteres() {
-		assertThatThrownBy(() -> servicio.buscar("a".repeat(201), null, null, 0, 12))
+		assertThatThrownBy(() -> servicio.buscar("a".repeat(201), null, null, null, 0, 12))
 				.isInstanceOfSatisfying(CamposInvalidosException.class, error -> assertThat(error.getErrores())
 						.containsExactly(new CampoInvalido("texto", "admite hasta 200 caracteres")));
 	}
@@ -158,15 +165,15 @@ class CatalogoServiceTest {
 	void aceptaUnTextoDe200Caracteres() {
 		catalogoVacio();
 
-		servicio.buscar("a".repeat(200), null, null, 0, 12);
+		servicio.buscar("a".repeat(200), null, null, null, 0, 12);
 
-		then(eventoRepository).should().buscarEnElCatalogo(any(), any(), any(), any(), any(), any(), any(), any());
+		then(eventoRepository).should().buscarEnElCatalogo(any(), any(), any(), any(), any(), any(), any(), any(), any());
 	}
 
 	// Un año que MySQL no guarda haría fallar la consulta de una ruta pública
 	@Test
 	void rechazaFechasFueraDeLoQueLaBaseGuarda() {
-		assertThatThrownBy(() -> servicio.buscar(null, LocalDate.of(999, 12, 31), LocalDate.of(10000, 1, 1), 0, 12))
+		assertThatThrownBy(() -> servicio.buscar(null, LocalDate.of(999, 12, 31), LocalDate.of(10000, 1, 1), null, 0, 12))
 				.isInstanceOfSatisfying(CamposInvalidosException.class, error -> assertThat(error.getErrores())
 						.containsExactly(new CampoInvalido("desde", "no es una fecha válida"),
 								new CampoInvalido("hasta", "no es una fecha válida")));
@@ -177,10 +184,10 @@ class CatalogoServiceTest {
 	void unaPaginaEnormeNoDesbordaElOffset() {
 		catalogoVacio();
 
-		servicio.buscar(null, null, null, Integer.MAX_VALUE, 12);
+		servicio.buscar(null, null, null, null, Integer.MAX_VALUE, 12);
 
 		then(eventoRepository).should().buscarEnElCatalogo(VISIBLES, HOY, HOY.minusDays(1), LocalTime.of(23, 30), null,
-				null, null, PageRequest.of(Integer.MAX_VALUE / 12, 12, ORDEN));
+				null, null, null, PageRequest.of(Integer.MAX_VALUE / 12, 12, ORDEN));
 	}
 
 	// Igual que la lista de CU-10: una página negativa es la primera, un tamaño inválido el por defecto
@@ -188,22 +195,22 @@ class CatalogoServiceTest {
 	void corrigeLaPaginaYElTamano() {
 		catalogoVacio();
 
-		servicio.buscar(null, null, null, -3, 0);
-		servicio.buscar(null, null, null, 2, 500);
+		servicio.buscar(null, null, null, null, -3, 0);
+		servicio.buscar(null, null, null, null, 2, 500);
 
 		then(eventoRepository).should().buscarEnElCatalogo(VISIBLES, HOY, HOY.minusDays(1), LocalTime.of(23, 30), null,
-				null, null, PageRequest.of(0, 12, ORDEN));
+				null, null, null, PageRequest.of(0, 12, ORDEN));
 		then(eventoRepository).should().buscarEnElCatalogo(VISIBLES, HOY, HOY.minusDays(1), LocalTime.of(23, 30), null,
-				null, null, PageRequest.of(2, 48, ORDEN));
+				null, null, null, PageRequest.of(2, 48, ORDEN));
 	}
 
 	@Test
 	void devuelveLaPaginaDelRepositorio() {
 		Evento jazz = evento(EstadoEvento.ACTIVO, HOY.plusDays(10));
-		given(eventoRepository.buscarEnElCatalogo(any(), any(), any(), any(), any(), any(), any(), any()))
+		given(eventoRepository.buscarEnElCatalogo(any(), any(), any(), any(), any(), any(), any(), any(), any()))
 				.willReturn(new PageImpl<>(List.of(jazz)));
 
-		assertThat(servicio.buscar(null, null, null, 0, 12).getContent()).containsExactly(jazz);
+		assertThat(servicio.buscar(null, null, null, null, 0, 12).getContent()).containsExactly(jazz);
 	}
 
 	// --- Detalle (RF-14 a RF-16) ---

@@ -1,5 +1,8 @@
 package com.sarao.eventos.service;
 
+import static com.sarao.eventos.DatosDePrueba.concierto;
+import static com.sarao.eventos.DatosDePrueba.lugar;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
@@ -49,7 +52,7 @@ class ConsultaDeEntradasTest {
 	}
 
 	private Evento evento(String nombre, LocalDate fecha, LocalTime inicio, LocalTime fin) {
-		Evento evento = Evento.registrar(1L, nombre, null, fecha, inicio, fin, "Teatro Municipal", null, null);
+		Evento evento = Evento.registrar(1L, nombre, null, fecha, inicio, fin, lugar("Teatro Municipal"), concierto(), null, null);
 		ReflectionTestUtils.setField(evento, "idEvento", ++ultimoId);
 		return evento;
 	}

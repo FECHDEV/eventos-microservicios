@@ -57,14 +57,15 @@ public class GestionEstadoEventosService {
 		return new EventoActivado(evento, reactivadas);
 	}
 
+	// RF-34: la postergación queda registrada con quién la hizo, en esta misma transacción (cascada desde Evento)
 	@Transactional
-	public Evento postergar(Long idEvento, PostergacionRequest solicitud) {
+	public Evento postergar(Long idEvento, Long idUsuario, PostergacionRequest solicitud) {
 		Evento evento = GestionEventosService.buscarEditable(eventoRepository, idEvento);
 		if (!evento.puedePostergarse()) {
 			throw new CambioDeEstadoNoPermitidoException();
 		}
 		validarFechaNueva(evento, solicitud.fecha());
-		evento.postergar(solicitud.fecha());
+		evento.postergar(solicitud.fecha(), idUsuario, LocalDateTime.now(clock));
 		return evento;
 	}
 

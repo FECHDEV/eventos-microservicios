@@ -90,6 +90,7 @@ class ValidacionIntegracionTest {
 		jdbc.update("DELETE FROM entrada");
 		jdbc.update("DELETE FROM reserva");
 		jdbc.update("DELETE FROM tipo_entrada");
+		jdbc.update("DELETE FROM postergacion");
 		jdbc.update("DELETE FROM evento");
 	}
 
@@ -103,7 +104,7 @@ class ValidacionIntegracionTest {
 	// a 23:58 cruza la medianoche, así admite validar durante todo el día de hoy, sea la hora que sea
 	private int[] eventoDeHoy(String nombre) throws Exception {
 		MvcTestResult alta = postComoAdmin("/api/eventos", """
-				{"nombre":"%s","fecha":"%s","horaInicio":"20:00","horaFin":"23:00","lugar":"Teatro"}
+				{"nombre":"%s","fecha":"%s","horaInicio":"20:00","horaFin":"23:00","lugar":"Teatro","idCategoria":1}
 				""".formatted(nombre, HOY.plusDays(5)));
 		assertThat(alta).hasStatus(HttpStatus.CREATED);
 		int idEvento = JsonPath.read(alta.getResponse().getContentAsString(), "$.idEvento");
@@ -164,7 +165,7 @@ class ValidacionIntegracionTest {
 		int[] tango = eventoDeHoy("Tango");
 		jdbc.update("UPDATE evento SET hora_inicio = '00:00:00', hora_fin = '23:58:00' WHERE id_evento = ?", tango[0]);
 		postComoAdmin("/api/eventos", """
-				{"nombre":"Borrador","fecha":"%s","horaInicio":"20:00","horaFin":"23:00","lugar":"Teatro"}
+				{"nombre":"Borrador","fecha":"%s","horaInicio":"20:00","horaFin":"23:00","lugar":"Teatro","idCategoria":1}
 				""".formatted(HOY.plusDays(5)));
 		int[] otroDia = eventoDeHoy("Mañana");
 		jdbc.update("UPDATE evento SET fecha = ? WHERE id_evento = ?", HOY.plusDays(1), otroDia[0]);

@@ -1,5 +1,8 @@
 package com.sarao.eventos.controller;
 
+import static com.sarao.eventos.DatosDePrueba.concierto;
+import static com.sarao.eventos.DatosDePrueba.lugar;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -63,7 +66,7 @@ class EstadoEventosControllerTest {
 	@BeforeEach
 	void preparar() {
 		jazz = Evento.registrar(1L, "Noche de jazz", null, FECHA, LocalTime.of(22, 0), LocalTime.of(3, 0),
-				"Teatro Municipal", null, null);
+				lugar("Teatro Municipal"), concierto(), null, null);
 		ReflectionTestUtils.setField(jazz, "idEvento", 5L);
 	}
 
@@ -146,8 +149,8 @@ class EstadoEventosControllerTest {
 	@Test
 	void postergarMandaLaFechaNuevaYDevuelveLaOriginal() {
 		jazz.activar();
-		jazz.postergar(LocalDate.of(2026, 11, 1));
-		given(gestionEstadoEventosService.postergar(eq(5L), any())).willReturn(jazz);
+		jazz.postergar(LocalDate.of(2026, 11, 1), 1L, java.time.LocalDateTime.of(2026, 9, 1, 8, 0));
+		given(gestionEstadoEventosService.postergar(eq(5L), any(), any())).willReturn(jazz);
 
 		MvcTestResult resultado = postergar("{\"fecha\":\"2026-11-01\"}");
 
@@ -155,8 +158,8 @@ class EstadoEventosControllerTest {
 		assertThat(resultado).bodyJson().extractingPath("$.estado").isEqualTo("POSTERGADO");
 		assertThat(resultado).bodyJson().extractingPath("$.fecha").isEqualTo("2026-11-01");
 		assertThat(resultado).bodyJson().extractingPath("$.fechaOriginal").isEqualTo("2026-10-04");
-		then(gestionEstadoEventosService).should().postergar(5L,
-				new PostergacionRequest(LocalDate.of(2026, 11, 1)));
+		then(gestionEstadoEventosService).should().postergar(eq(5L), eq(1L),
+				eq(new PostergacionRequest(LocalDate.of(2026, 11, 1))));
 	}
 
 	@Test
@@ -174,7 +177,7 @@ class EstadoEventosControllerTest {
 	// RF-11: la regla de la fecha sale del servicio con el formato de @Valid
 	@Test
 	void laReglaDeLaFechaDelServicioSaleComoCampo() {
-		given(gestionEstadoEventosService.postergar(eq(5L), any())).willThrow(new CamposInvalidosException(
+		given(gestionEstadoEventosService.postergar(eq(5L), any(), any())).willThrow(new CamposInvalidosException(
 				List.of(new CampoInvalido("fecha", "debe ser distinta de la fecha actual del evento"))));
 
 		MvcTestResult resultado = postergar("{\"fecha\":\"2026-10-04\"}");

@@ -22,6 +22,6 @@ public record EntradaResponse(Long idEntrada, int numero, int cantidad, EstadoEn
 		return new EntradaResponse(entrada.getIdEntrada(), detalle.numero(), detalle.cantidad(), entrada.getEstado(),
 				entrada.getFechaEmision(), entrada.muestraSuCodigo() ? entrada.getCodigoQrEntrada() : null,
 				evento.getIdEvento(), evento.getNombre(), evento.getFecha(), evento.getHoraInicio(),
-				evento.getHoraFin(), evento.getLugar(), evento.getEstado(), entrada.getTipoEntrada().getNombre());
+				evento.getHoraFin(), evento.getLugar().getNombre(), evento.getEstado(), entrada.getTipoEntrada().getNombre());
 	}
 }

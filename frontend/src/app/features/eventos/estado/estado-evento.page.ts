@@ -10,6 +10,7 @@ import { DialogoConfirmacion, PedidoDeConfirmacion } from '../../../shared/dialo
 import { fechaCorta } from '../../../shared/formato/fechas';
 import { fechaLocalISO } from '../../../shared/validacion/reglas';
 import { EventoActual } from '../evento-actual';
+import { HistorialDePostergaciones } from '../historial-de-postergaciones/historial-de-postergaciones';
 
 // Otro administrador se adelantó: el evento en pantalla quedó desactualizado,
 // así que se explica y se vuelve a pedir
@@ -26,7 +27,7 @@ interface Postergacion {
 // borrador no la pide: se deshace cerrando la venta.
 @Component({
 	selector: 'app-estado-evento',
-	imports: [FormField, RouterLink, DialogoConfirmacion],
+	imports: [FormField, RouterLink, DialogoConfirmacion, HistorialDePostergaciones],
 	templateUrl: './estado-evento.page.html',
 	styleUrl: './estado-evento.page.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,

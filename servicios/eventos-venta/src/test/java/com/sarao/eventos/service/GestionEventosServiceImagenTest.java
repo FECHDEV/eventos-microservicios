@@ -1,5 +1,8 @@
 package com.sarao.eventos.service;
 
+import static com.sarao.eventos.DatosDePrueba.concierto;
+import static com.sarao.eventos.DatosDePrueba.lugar;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -30,6 +33,7 @@ import com.sarao.eventos.exception.EventoCanceladoException;
 import com.sarao.eventos.exception.ImagenDemasiadoGrandeException;
 import com.sarao.eventos.exception.ImagenInvalidaException;
 import com.sarao.eventos.exception.ImagenNoEncontradaException;
+import com.sarao.eventos.repository.CategoriaEventoRepository;
 import com.sarao.eventos.repository.EventoRepository;
 
 // El servicio deja el borrado de archivos para cuando termina la transacción: acá se simula ese final a mano
@@ -42,16 +46,22 @@ class GestionEventosServiceImagenTest {
 	@Mock
 	private AlmacenImagenes almacenImagenes;
 
+	@Mock
+	private CategoriaEventoRepository categoriaRepository;
+
+	@Mock
+	private Lugares lugares;
+
 	private GestionEventosService servicio;
 	private Evento evento;
 
 	@BeforeEach
 	void preparar() {
 		TransactionSynchronizationManager.initSynchronization();
-		servicio = new GestionEventosService(eventoRepository, almacenImagenes,
+		servicio = new GestionEventosService(eventoRepository, categoriaRepository, lugares, almacenImagenes,
 				GestionEventosServiceTest.RELOJ);
 			evento = Evento.registrar(1L, "Noche de jazz", null, LocalDate.of(2026, 10, 4), LocalTime.of(22, 0),
-				LocalTime.of(3, 0), "Teatro Municipal", null, null);
+				LocalTime.of(3, 0), lugar("Teatro Municipal"), concierto(), null, null);
 		// Subir y quitar escriben: toman el evento con bloqueo. Leer la imagen no
 		lenient().when(eventoRepository.findConBloqueoByIdEvento(5L)).thenReturn(Optional.of(evento));
 		lenient().when(eventoRepository.findById(5L)).thenReturn(Optional.of(evento));

@@ -26,6 +26,7 @@
       </p>
       <p class="lugar">{{ evento.lugar }}</p>
       <ul class="marcas">
+        <li class="marca">{{ evento.categoria }}</li>
         @if (evento.fechaOriginal; as original) {
           <li class="marca postergado">Postergado · antes el {{ fecha(original) }}</li>
         }

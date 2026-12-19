@@ -84,8 +84,27 @@ textarea[aria-invalid='true'] {
 	border-width: 2px;
 }
 
+// La categoría (CU-10 RF-30), con el mismo aspecto que los campos de texto
+select {
+	font: inherit;
+	font-size: 14px;
+	min-height: 44px;
+	padding: var(--sarao-espacio-2) var(--sarao-espacio-3);
+	border: 1px solid var(--sarao-borde-control);
+	border-radius: var(--sarao-radio-control);
+	background-color: var(--sarao-fondo);
+	color: var(--sarao-texto);
+	width: 100%;
+}
+
+select[aria-invalid='true'] {
+	border-color: var(--sarao-error);
+	border-width: 2px;
+}
+
 input:disabled,
-textarea:disabled {
+textarea:disabled,
+select:disabled {
 	opacity: 0.6;
 	cursor: not-allowed;
 }
