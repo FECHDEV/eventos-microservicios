@@ -142,17 +142,25 @@ def clientes():
     pedir('POST', '/auth/registro', {'nombre': primero[0], 'apellido': primero[1], 'correo': correo(usuario),
                                      'contrasena': CLAVE, 'telefono': f'7{rnd.randint(1000000, 9999999)}',
                                      'fechaNacimiento': nacimiento.isoformat()}, esperado=(201, 409))
-    filas = []
+    # Cada cliente es una fila en usuario y otra en cliente, con el mismo id_usuario, en una sola transacción: una
+    # cuenta nunca queda sin ser cliente ni personal (decisiones.md → usuario se separa en cliente, personal y rol)
+    sentencias = []
     for nombre, apellido, anio in resto:
         usuario, nacimiento = datos(nombre, apellido, anio)
         alta = al_azar_entre(datetime.combine(DIA - timedelta(days=170), time(8)), datetime.combine(DIA - timedelta(days=95), time(22)))
-        filas.append(f"({texto_sql(nombre)}, {texto_sql(apellido)}, {texto_sql(correo(usuario))}, @hash, "
-                     f"'7{rnd.randint(1000000, 9999999)}', 'CLIENTE', 'ACTIVA', '{nacimiento}', {momento(alta)})")
+        sentencias.append(
+            "INSERT IGNORE INTO seguridad_db.usuario (nombre, apellido, correo, contrasena, telefono, estado, fecha_registro) "
+            f"VALUES ({texto_sql(nombre)}, {texto_sql(apellido)}, {texto_sql(correo(usuario))}, @hash, "
+            f"'7{rnd.randint(1000000, 9999999)}', 'ACTIVA', {momento(alta)});\n"
+            "INSERT IGNORE INTO seguridad_db.cliente (id_usuario, fecha_nacimiento) "
+            f"SELECT u.id_usuario, '{nacimiento}' FROM seguridad_db.usuario u WHERE u.correo = {texto_sql(correo(usuario))} "
+            "AND NOT EXISTS (SELECT 1 FROM seguridad_db.personal p WHERE p.id_usuario = u.id_usuario);")
     sql(f"""
         SET @hash = (SELECT contrasena FROM seguridad_db.usuario WHERE correo = {texto_sql(correo(datos(*primero)[0]))});
-        INSERT IGNORE INTO seguridad_db.usuario (nombre, apellido, correo, contrasena, telefono, rol, estado,
-            fecha_nacimiento, fecha_registro) VALUES {', '.join(filas)};""")
-    filas = sql("SELECT correo FROM seguridad_db.usuario WHERE rol = 'CLIENTE'")
+        START TRANSACTION;
+        {chr(10).join(sentencias)}
+        COMMIT;""")
+    filas = sql("SELECT u.correo FROM seguridad_db.usuario u JOIN seguridad_db.cliente c ON c.id_usuario = u.id_usuario")
     return [fila[0] for fila in filas]
 
 
@@ -282,10 +290,12 @@ def historia(eventos, compras):
 
     # El personal llegó antes que los clientes; el contador de visitas, el de un sitio con meses de uso
     sql(f"UPDATE seguridad_db.usuario SET fecha_registro = {momento(datetime.combine(DIA - timedelta(days=200), time(9)))} "
-        "WHERE rol <> 'CLIENTE';"
+        "WHERE id_usuario IN (SELECT id_usuario FROM seguridad_db.personal);"
+        f"UPDATE seguridad_db.personal SET fecha_alta = {momento(datetime.combine(DIA - timedelta(days=200), time(9)))};"
         # Los clientes que se registraron por la API (el primero y la de prueba) también son de hace meses
         f"UPDATE seguridad_db.usuario SET fecha_registro = {momento(datetime.combine(DIA - timedelta(days=120), time(19)))} "
-        f"WHERE rol = 'CLIENTE' AND fecha_registro > {momento(datetime.combine(DIA - timedelta(days=60), time(0)))};")
+        "WHERE id_usuario IN (SELECT id_usuario FROM seguridad_db.cliente) "
+        f"AND fecha_registro > {momento(datetime.combine(DIA - timedelta(days=60), time(0)))};")
     visitas = {'PORTADA': 8412, 'DETALLE_DE_EVENTO': 5233, 'SELECCION_DE_ENTRADAS': 1876, 'RESERVA': 1204,
                'MIS_ENTRADAS': 934, 'DETALLE_DE_ENTRADA': 711, 'INICIO_SESION': 2318, 'REGISTRO': 402,
                'RECUPERACION': 57, 'RESTABLECIMIENTO': 41, 'PANEL': 388, 'MIS_DATOS': 126, 'USUARIOS': 97,
