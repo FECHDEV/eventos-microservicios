@@ -83,4 +83,7 @@
   </div>
 }
 
+<!-- CU-12 RF-36: también en un evento cancelado, que pudo postergarse antes -->
+<app-historial-de-postergaciones [postergaciones]="evento()?.postergaciones ?? []" />
+
 <app-dialogo-confirmacion />

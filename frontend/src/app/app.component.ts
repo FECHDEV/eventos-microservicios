@@ -108,7 +108,7 @@ export class AppComponent {
   protected readonly buscador = form(this.busqueda, (ruta) => maxLength(ruta.texto, LARGO_MAXIMO_DEL_TEXTO));
 
   // Una búsqueda nueva empieza en la primera página. En la portada se conservan las
-  // fechas, leídas como las lee el catálogo. Un texto de más de 200 caracteres (que
+  // fechas y la categoría, leídas como las lee el catálogo. Un texto de más de 200 caracteres (que
   // solo llega pegado en la URL) no se manda: el backend lo rechazaría
   protected buscar(evento: Event): void {
     evento.preventDefault();
@@ -121,6 +121,7 @@ export class AppComponent {
       texto: texto === '' ? null : texto,
       desde: portada?.desde ?? null,
       hasta: portada?.hasta ?? null,
+      categoria: portada?.categoria ?? null,
       pagina: 0,
     };
     void this.router.navigate(['/'], { queryParams: aConsulta(filtros) });

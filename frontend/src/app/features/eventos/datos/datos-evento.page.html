@@ -61,6 +61,27 @@
     }
   </div>
 
+  <div class="campo">
+    @let errorCategoria = mensaje('idCategoria');
+    <label for="idCategoria">Categoría</label>
+    <select
+      id="idCategoria"
+      [formField]="formulario.idCategoria"
+      [attr.aria-invalid]="errorCategoria ? 'true' : null"
+      [attr.aria-describedby]="errorCategoria ? 'error-idCategoria' : errorDeCategorias() ? 'ayuda-idCategoria' : null"
+    >
+      <option value="">Elige una categoría</option>
+      @for (categoria of categorias(); track categoria.idCategoria) {
+        <option [value]="categoria.idCategoria.toString()">{{ categoria.nombre }}</option>
+      }
+    </select>
+    @if (errorCategoria) {
+      <p class="error" id="error-idCategoria">{{ errorCategoria }}</p>
+    } @else if (errorDeCategorias()) {
+      <p class="ayuda" id="ayuda-idCategoria">No pudimos cargar las categorías. Recarga la página.</p>
+    }
+  </div>
+
   <div class="fila">
     <div class="campo">
       @let errorFecha = mensaje('fecha');
@@ -121,14 +142,63 @@
       id="lugar"
       type="text"
       autocomplete="off"
+      list="lugares-registrados"
       [formField]="formulario.lugar"
       [attr.aria-invalid]="errorLugar ? 'true' : null"
-      [attr.aria-describedby]="errorLugar ? 'error-lugar' : null"
+      [attr.aria-describedby]="errorLugar ? 'error-lugar' : 'ayuda-lugar'"
     />
+    <datalist id="lugares-registrados">
+      @for (lugar of lugares(); track lugar.idLugar) {
+        <option [value]="lugar.nombre"></option>
+      }
+    </datalist>
     @if (errorLugar) {
       <p class="error" id="error-lugar">{{ errorLugar }}</p>
+    } @else if (lugarNuevo()) {
+      <p class="ayuda" id="ayuda-lugar">Es un lugar nuevo: se registra junto con el evento.</p>
+    } @else {
+      <p class="ayuda" id="ayuda-lugar">Elige uno de la lista o escribe uno nuevo.</p>
     }
   </div>
+
+  @if (lugarNuevo()) {
+    <div class="fila">
+      <div class="campo">
+        @let errorDireccion = mensaje('direccionLugar');
+        <label for="direccionLugar">Dirección del lugar <span class="opcional">(opcional)</span></label>
+        <input
+          id="direccionLugar"
+          type="text"
+          autocomplete="off"
+          [formField]="formulario.direccionLugar"
+          [attr.aria-invalid]="errorDireccion ? 'true' : null"
+          [attr.aria-describedby]="errorDireccion ? 'error-direccionLugar' : null"
+        />
+        @if (errorDireccion) {
+          <p class="error" id="error-direccionLugar">{{ errorDireccion }}</p>
+        }
+      </div>
+
+      <div class="campo">
+        @let errorCapacidad = mensaje('capacidadLugar');
+        <label for="capacidadLugar">Capacidad <span class="opcional">(opcional)</span></label>
+        <input
+          id="capacidadLugar"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          [formField]="formulario.capacidadLugar"
+          [attr.aria-invalid]="errorCapacidad ? 'true' : null"
+          [attr.aria-describedby]="errorCapacidad ? 'error-capacidadLugar' : 'ayuda-capacidadLugar'"
+        />
+        @if (errorCapacidad) {
+          <p class="error" id="error-capacidadLugar">{{ errorCapacidad }}</p>
+        } @else {
+          <p class="ayuda" id="ayuda-capacidadLugar">Informativa: no limita la venta de entradas.</p>
+        }
+      </div>
+    </div>
+  }
 
   <div class="fila">
     <div class="campo">

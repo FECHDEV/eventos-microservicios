@@ -11,6 +11,7 @@ import {
 import { form, FormField, submit } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 
+import { CatalogoService } from '../../../core/api/catalogo.service';
 import { EventosService } from '../../../core/api/eventos.service';
 import { mensajeDeError, mensajeDelCampo } from '../../../core/api/mensajes-error';
 import { ConCambiosSinGuardar } from '../../../core/guards/cambios-sin-guardar.guard';
@@ -32,6 +33,7 @@ import {
 	CAMPOS_DEL_EVENTO,
 	esquemaDelEvento,
 	FormularioDeEvento,
+	mismoLugar,
 } from './formulario-de-evento';
 
 // decisiones.md → Imagen del evento. Se revisa antes de subir para avisar sin
@@ -70,6 +72,18 @@ export class DatosEventoPage implements ConCambiosSinGuardar {
 	});
 	protected readonly soloLectura = computed(() => this.evento()?.estado === 'CANCELADO');
 
+	// Para elegir: los lugares registrados (autocompletado, CU-10 RF-35) y las
+	// categorías fijas (RF-30). Si los lugares no llegan, se puede escribir igual
+	private readonly recursoDeLugares = this.eventos.lugares();
+	protected readonly lugares = computed(() =>
+		this.recursoDeLugares.hasValue() ? (this.recursoDeLugares.value() ?? []) : [],
+	);
+	private readonly recursoDeCategorias = inject(CatalogoService).categorias();
+	protected readonly categorias = computed(() =>
+		this.recursoDeCategorias.hasValue() ? (this.recursoDeCategorias.value() ?? []) : [],
+	);
+	protected readonly errorDeCategorias = computed(() => this.recursoDeCategorias.error() !== undefined);
+
 	// Los datos del evento que muestra el formulario, comparados por valor: si el
 	// evento cambia solo en otra cosa (la imagen, la venta), el formulario no se
 	// rellena y no se pierde lo que se estaba escribiendo
@@ -85,8 +99,15 @@ export class DatosEventoPage implements ConCambiosSinGuardar {
 			fechaCargada: () => this.evento()?.fecha ?? null,
 			horarioBloqueado: () => this.horarioBloqueado(),
 			soloLectura: () => this.soloLectura(),
+			esLugarRegistrado: (nombre) => this.lugares().some((lugar) => mismoLugar(lugar.nombre, nombre)),
 		}),
 	);
+
+	// Un nombre escrito que no está entre los registrados: se crea al guardar
+	protected readonly lugarNuevo = computed(() => {
+		const nombre = this.formulario.lugar().value().trim();
+		return nombre !== '' && !this.formulario.direccionLugar().hidden();
+	});
 
 	protected readonly terminaAlDiaSiguiente = computed(() =>
 		terminaAlDiaSiguiente(this.formulario.horaInicio().value(), this.formulario.horaFin().value()),

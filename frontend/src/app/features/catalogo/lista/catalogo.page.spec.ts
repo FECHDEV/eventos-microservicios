@@ -6,7 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { vi } from 'vitest';
 
 import { CatalogoService } from '../../../core/api/catalogo.service';
-import { EventoDelCatalogoResumen, FiltrosDelCatalogo } from '../../../core/modelos/catalogo';
+import { Categoria, EventoDelCatalogoResumen, FiltrosDelCatalogo } from '../../../core/modelos/catalogo';
 import { Pagina } from '../../../core/modelos/pagina';
 import { CatalogoPage } from './catalogo.page';
 
@@ -19,6 +19,8 @@ const JAZZ: EventoDelCatalogoResumen = {
   horaInicio: '22:00:00',
   horaFin: '03:00:00',
   lugar: 'Teatro Municipal',
+  idCategoria: 1,
+  categoria: 'Concierto',
   ventaAbierta: true,
   tieneImagen: true,
 };
@@ -31,6 +33,8 @@ const FERIA: EventoDelCatalogoResumen = {
   horaInicio: '10:00:00',
   horaFin: '18:00:00',
   lugar: 'Fexpocruz',
+  idCategoria: 1,
+  categoria: 'Concierto',
   ventaAbierta: false,
   tieneImagen: false,
 };
@@ -65,6 +69,16 @@ class CatalogoFalso {
 
   urlDeImagen(idEvento: number): string {
     return `/api/catalogo/${idEvento}/imagen`;
+  }
+
+  // CU-05 RF-21
+  categorias() {
+    const recurso = new RecursoFalso<Categoria[]>();
+    recurso.value.set([
+      { idCategoria: 1, nombre: 'Concierto' },
+      { idCategoria: 2, nombre: 'Teatro' },
+    ]);
+    return recurso;
   }
 }
 
@@ -208,14 +222,49 @@ describe('CatalogoPage', () => {
     expect(campo('texto').value).toBe('jazz');
     expect(campo('desde').value).toBe('2026-10-01');
     expect(campo('hasta').value).toBe('2026-10-31');
-    expect(catalogo.filtros?.()).toEqual({ texto: 'jazz', desde: '2026-10-01', hasta: '2026-10-31', pagina: 2 });
+    expect(catalogo.filtros?.()).toEqual({
+      texto: 'jazz',
+      desde: '2026-10-01',
+      hasta: '2026-10-31',
+      categoria: null,
+      pagina: 2,
+    });
+  });
+
+  // CU-05 RF-22 y RF-23: la categoría se elige de la lista fija, va a la URL y se
+  // lee de ella
+  it('filtra por categoría desde la URL y al buscar', async () => {
+    await abrir('/?categoria=2');
+
+    expect(campo('categoria').value).toBe('2');
+    expect(catalogo.filtros?.()).toMatchObject({ categoria: 2 });
+    const opciones = Array.from(pantalla().querySelectorAll<HTMLOptionElement>('#categoria option')).map(
+      (opcion) => opcion.text,
+    );
+    expect(opciones).toEqual(['Todas', 'Concierto', 'Teatro']);
+
+    const selector = pantalla().querySelector<HTMLSelectElement>('#categoria')!;
+    selector.value = '1';
+    selector.dispatchEvent(new Event('input'));
+    selector.dispatchEvent(new Event('change'));
+    await harness.fixture.whenStable();
+    await buscar();
+
+    expect(url()).toBe('/?categoria=1');
+  });
+
+  // CU-05 RF-23: cada tarjeta muestra la categoría del evento
+  it('muestra la categoría en la tarjeta', async () => {
+    await abrir();
+
+    expect(tarjeta('Noche de jazz').textContent).toContain('Concierto');
   });
 
   // La URL la puede escribir cualquiera: lo que no es válido no llega al backend
   it('descarta una página o una fecha que no son válidas', async () => {
-    await abrir('/?pagina=abc&desde=ayer&hasta=2026-13-45x');
+    await abrir('/?pagina=abc&desde=ayer&hasta=2026-13-45x&categoria=-3');
 
-    expect(catalogo.filtros?.()).toEqual({ texto: null, desde: null, hasta: null, pagina: 0 });
+    expect(catalogo.filtros?.()).toEqual({ texto: null, desde: null, hasta: null, categoria: null, pagina: 0 });
   });
 
   // RF-10: se avisa sin preguntarle al backend

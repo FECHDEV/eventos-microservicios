@@ -1,4 +1,4 @@
-import { disabled, maxLength, required, schema, validate } from '@angular/forms/signals';
+import { disabled, hidden, maxLength, required, schema, validate } from '@angular/forms/signals';
 
 import { DatosDeEvento, Evento } from '../../../core/modelos/evento';
 import { sinEspaciosSolos } from '../../../shared/formularios/reglas-de-campo';
@@ -7,14 +7,19 @@ import { bytesUtf8 } from '../../../shared/validacion/reglas';
 // El formulario de datos de un evento (CU-10). Todos los campos son texto,
 // como los dan los controles: la edad y el límite vacíos significan «sin
 // restricción» y «sin límite», y un número vacío no existe (Signal Forms pide
-// no usar null en el modelo). Se convierten al enviar.
+// no usar null en el modelo). Se convierten al enviar. La categoría es el id que
+// da el <select>; la dirección y la capacidad solo cuentan si el lugar es nuevo
+// (CU-10 RF-30 a RF-32)
 export interface FormularioDeEvento {
 	nombre: string;
 	descripcion: string;
+	idCategoria: string;
 	fecha: string;
 	horaInicio: string;
 	horaFin: string;
 	lugar: string;
+	direccionLugar: string;
+	capacidadLugar: string;
 	restriccionEdad: string;
 	limiteCompra: string;
 }
@@ -23,10 +28,13 @@ export interface FormularioDeEvento {
 export const CAMPOS_DEL_EVENTO: readonly (keyof FormularioDeEvento)[] = [
 	'nombre',
 	'descripcion',
+	'idCategoria',
 	'fecha',
 	'horaInicio',
 	'horaFin',
 	'lugar',
+	'direccionLugar',
+	'capacidadLugar',
 	'restriccionEdad',
 	'limiteCompra',
 ];
@@ -34,10 +42,13 @@ export const CAMPOS_DEL_EVENTO: readonly (keyof FormularioDeEvento)[] = [
 export const FORMULARIO_VACIO: FormularioDeEvento = {
 	nombre: '',
 	descripcion: '',
+	idCategoria: '',
 	fecha: '',
 	horaInicio: '',
 	horaFin: '',
 	lugar: '',
+	direccionLugar: '',
+	capacidadLugar: '',
 	restriccionEdad: '',
 	limiteCompra: '',
 };
@@ -50,10 +61,13 @@ export function aFormulario(evento: Evento | undefined): FormularioDeEvento {
 	return {
 		nombre: evento.nombre,
 		descripcion: evento.descripcion ?? '',
+		idCategoria: String(evento.idCategoria),
 		fecha: evento.fecha,
 		horaInicio: evento.horaInicio.slice(0, 5),
 		horaFin: evento.horaFin.slice(0, 5),
 		lugar: evento.lugar,
+		direccionLugar: '',
+		capacidadLugar: '',
 		restriccionEdad: evento.restriccionEdad === null ? '' : String(evento.restriccionEdad),
 		limiteCompra: evento.limiteCompra === null ? '' : String(evento.limiteCompra),
 	};
@@ -67,6 +81,9 @@ export function aDatos(formulario: FormularioDeEvento): DatosDeEvento {
 		horaInicio: formulario.horaInicio,
 		horaFin: formulario.horaFin,
 		lugar: formulario.lugar,
+		idCategoria: Number(formulario.idCategoria),
+		direccionLugar: formulario.direccionLugar.trim() === '' ? null : formulario.direccionLugar.trim(),
+		capacidadLugar: formulario.capacidadLugar === '' ? null : Number(formulario.capacidadLugar),
 		restriccionEdad: formulario.restriccionEdad === '' ? null : Number(formulario.restriccionEdad),
 		limiteCompra: formulario.limiteCompra === '' ? null : Number(formulario.limiteCompra),
 	};
@@ -83,6 +100,16 @@ export interface ContextoDelFormulario {
 	horarioBloqueado(): boolean;
 	// CANCELADO: no se edita nada
 	soloLectura(): boolean;
+	// Si el nombre es el de un lugar ya registrado (sin distinguir mayúsculas ni
+	// espacios de los extremos): entonces la dirección y la capacidad no se piden,
+	// porque el lugar conserva las suyas (CU-10 RF-32)
+	esLugarRegistrado(nombre: string): boolean;
+}
+
+// Mismo nombre sin distinguir mayúsculas ni espacios de los extremos = mismo
+// lugar, como en el backend (CU-10 RF-31)
+export function mismoLugar(a: string, b: string): boolean {
+	return a.trim().toLocaleLowerCase('es') === b.trim().toLocaleLowerCase('es');
 }
 
 // Las reglas de EventoRequest y las del servicio (CU-10 RF-8 a RF-13 y RF-21),
@@ -119,9 +146,22 @@ export function esquemaDelEvento(contexto: ContextoDelFormulario) {
 				: null,
 		);
 
+		required(ruta.idCategoria, { message: 'Elige la categoría del evento.' });
+
 		required(ruta.lugar, { message: 'Escribe el lugar.' });
 		sinEspaciosSolos(ruta.lugar, 'Escribe el lugar.');
 		maxLength(ruta.lugar, 200, { message: 'El lugar admite hasta 200 caracteres.' });
+
+		// Solo para un lugar nuevo: uno registrado conserva sus datos
+		hidden(ruta.direccionLugar, { when: ({ valueOf }) => contexto.esLugarRegistrado(valueOf(ruta.lugar)) });
+		hidden(ruta.capacidadLugar, { when: ({ valueOf }) => contexto.esLugarRegistrado(valueOf(ruta.lugar)) });
+		maxLength(ruta.direccionLugar, 200, { message: 'La dirección admite hasta 200 caracteres.' });
+		// Vacía es «sin dato»; con valor, 1 o más. Es informativa: no limita la venta
+		validate(ruta.capacidadLugar, ({ value }) =>
+			value() === '' || (/^\d{1,9}$/.test(value()) && Number(value()) >= 1)
+				? null
+				: { kind: 'capacidad', message: 'La capacidad es de 1 persona o más.' },
+		);
 
 		// Vacío es «sin restricción»; con valor, de 1 a 99 (decisiones.md)
 		validate(ruta.restriccionEdad, ({ value }) =>

@@ -13,18 +13,20 @@ import { fechaCorta, horaCorta } from '../../../shared/formato/fechas';
 import { cantidad } from '../../../shared/formato/precios';
 import { enfocarCampo, primerCampoConError } from '../../../shared/formularios/primer-campo-con-error';
 
-// Lo que se escribe en el formulario; vacío es «no filtra»
+// Lo que se escribe en el formulario; vacío es «no filtra». La categoría es el
+// id que da el <select>, como texto
 interface Busqueda {
 	texto: string;
 	desde: string;
 	hasta: string;
+	categoria: string;
 }
 
 type CampoDeBusqueda = keyof Busqueda;
 
-const CAMPOS: readonly CampoDeBusqueda[] = ['texto', 'desde', 'hasta'];
+const CAMPOS: readonly CampoDeBusqueda[] = ['texto', 'desde', 'hasta', 'categoria'];
 
-const VACIA: Busqueda = { texto: '', desde: '', hasta: '' };
+const VACIA: Busqueda = { texto: '', desde: '', hasta: '', categoria: '' };
 
 // La portada (CU-05): los eventos disponibles, con o sin sesión. Los filtros y la
 // página viven en la URL, así recargar o compartir el enlace muestra lo mismo.
@@ -44,9 +46,15 @@ export class CatalogoPage {
 	private readonly consulta = toSignal(this.ruta.queryParamMap, { requireSync: true });
 	protected readonly filtros = computed(() => leerFiltros(this.consulta()), { equal: mismosFiltros });
 	protected readonly hayFiltros = computed(() => {
-		const { texto, desde, hasta } = this.filtros();
-		return texto !== null || desde !== null || hasta !== null;
+		const { texto, desde, hasta, categoria } = this.filtros();
+		return texto !== null || desde !== null || hasta !== null || categoria !== null;
 	});
+
+	// La lista fija (CU-05 RF-21). Si no llega, el filtro solo ofrece «Todas»
+	private readonly recursoDeCategorias = this.catalogo.categorias();
+	protected readonly categorias = computed(() =>
+		this.recursoDeCategorias.hasValue() ? (this.recursoDeCategorias.value() ?? []) : [],
+	);
 
 	protected readonly listado = this.catalogo.listado(this.filtros);
 	protected readonly pagina = computed(() => (this.listado.hasValue() ? this.listado.value() : undefined));
@@ -66,8 +74,8 @@ export class CatalogoPage {
 
 	// El formulario arranca con lo que dice la URL y se vuelve a llenar si cambia
 	private readonly busqueda = linkedSignal<Busqueda>(() => {
-		const { texto, desde, hasta } = this.filtros();
-		return { texto: texto ?? '', desde: desde ?? '', hasta: hasta ?? '' };
+		const { texto, desde, hasta, categoria } = this.filtros();
+		return { texto: texto ?? '', desde: desde ?? '', hasta: hasta ?? '', categoria: categoria?.toString() ?? '' };
 	});
 	protected readonly formulario = form(
 		this.busqueda,
@@ -100,8 +108,14 @@ export class CatalogoPage {
 		evento.preventDefault();
 		await submit(this.formulario, {
 			action: async (formulario) => {
-				const { texto, desde, hasta } = formulario().value();
-				this.navegar({ texto: texto.trim() || null, desde: desde || null, hasta: hasta || null, pagina: 0 });
+				const { texto, desde, hasta, categoria } = formulario().value();
+				this.navegar({
+					texto: texto.trim() || null,
+					desde: desde || null,
+					hasta: hasta || null,
+					categoria: categoria === '' ? null : Number(categoria),
+					pagina: 0,
+				});
 				return undefined;
 			},
 		});
@@ -118,7 +132,7 @@ export class CatalogoPage {
 	protected limpiar(): void {
 		this.busqueda.set(VACIA);
 		this.formulario().reset();
-		this.navegar({ texto: null, desde: null, hasta: null, pagina: 0 });
+		this.navegar({ texto: null, desde: null, hasta: null, categoria: null, pagina: 0 });
 	}
 
 	protected irAPagina(pagina: number): void {
@@ -132,5 +146,11 @@ export class CatalogoPage {
 
 // Otra navegación con la misma consulta no vuelve a pedir la lista
 function mismosFiltros(a: FiltrosDelCatalogo, b: FiltrosDelCatalogo): boolean {
-	return a.texto === b.texto && a.desde === b.desde && a.hasta === b.hasta && a.pagina === b.pagina;
+	return (
+		a.texto === b.texto &&
+		a.desde === b.desde &&
+		a.hasta === b.hasta &&
+		a.categoria === b.categoria &&
+		a.pagina === b.pagina
+	);
 }

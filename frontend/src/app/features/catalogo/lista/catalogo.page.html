@@ -50,6 +50,25 @@
     }
   </div>
 
+  <div class="campo">
+    @let errorCategoria = mensaje('categoria');
+    <label for="categoria">Categoría</label>
+    <select
+      id="categoria"
+      [formField]="formulario.categoria"
+      [attr.aria-invalid]="errorCategoria ? 'true' : null"
+      [attr.aria-describedby]="errorCategoria ? 'error-categoria' : null"
+    >
+      <option value="">Todas</option>
+      @for (categoria of categorias(); track categoria.idCategoria) {
+        <option [value]="categoria.idCategoria.toString()">{{ categoria.nombre }}</option>
+      }
+    </select>
+    @if (errorCategoria) {
+      <p class="error" id="error-categoria">{{ errorCategoria }}</p>
+    }
+  </div>
+
   <div class="acciones">
     <button type="submit" class="principal">Buscar</button>
     <button type="button" class="secundario" (click)="limpiar()">Limpiar</button>
@@ -91,16 +110,15 @@
                 }
               </p>
               <p class="lugar">{{ evento.lugar }}</p>
-              @if (evento.fechaOriginal || !evento.ventaAbierta) {
-                <ul class="marcas">
-                  @if (evento.fechaOriginal; as original) {
-                    <li class="marca postergado">Postergado · antes el {{ fecha(original) }}</li>
-                  }
-                  @if (!evento.ventaAbierta) {
-                    <li class="marca cerrada">Venta cerrada</li>
-                  }
-                </ul>
-              }
+              <ul class="marcas">
+                <li class="marca">{{ evento.categoria }}</li>
+                @if (evento.fechaOriginal; as original) {
+                  <li class="marca postergado">Postergado · antes el {{ fecha(original) }}</li>
+                }
+                @if (!evento.ventaAbierta) {
+                  <li class="marca cerrada">Venta cerrada</li>
+                }
+              </ul>
             </div>
           </article>
         </li>

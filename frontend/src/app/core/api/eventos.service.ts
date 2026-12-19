@@ -1,7 +1,7 @@
 import { HttpClient, httpResource, HttpResourceRef } from '@angular/common/http';
 import { inject, Injectable, Signal } from '@angular/core';
 
-import { DatosDeEvento, Evento, EventoActivado, EventoResumen, FiltrosDeEventos } from '../modelos/evento';
+import { DatosDeEvento, Evento, EventoActivado, EventoResumen, FiltrosDeEventos, Lugar } from '../modelos/evento';
 import { Pagina } from '../modelos/pagina';
 import { DatosDeTipoEntrada, TipoEntrada } from '../modelos/tipo-entrada';
 import { escribir } from './escribir';
@@ -29,6 +29,11 @@ export class EventosService {
 			const id = idEvento();
 			return id === null ? undefined : `/api/eventos/${id}`;
 		});
+	}
+
+	// Los lugares registrados, para el autocompletado del formulario (CU-10 RF-35)
+	lugares(): HttpResourceRef<Lugar[] | undefined> {
+		return httpResource<Lugar[]>(() => '/api/eventos/lugares');
 	}
 
 	tipos(idEvento: Signal<number | null>): HttpResourceRef<TipoEntrada[] | undefined> {

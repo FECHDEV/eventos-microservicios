@@ -1,7 +1,7 @@
 import { httpResource, HttpResourceRef } from '@angular/common/http';
 import { Injectable, Signal } from '@angular/core';
 
-import { EventoDelCatalogo, EventoDelCatalogoResumen, FiltrosDelCatalogo } from '../modelos/catalogo';
+import { Categoria, EventoDelCatalogo, EventoDelCatalogoResumen, FiltrosDelCatalogo } from '../modelos/catalogo';
 import { Pagina } from '../modelos/pagina';
 
 // Llamadas a /api/catalogo (CU-05): la parte pública, de solo lectura. No hace
@@ -26,6 +26,12 @@ export class CatalogoService {
 		});
 	}
 
+	// La lista fija de categorías (CU-05 RF-21): la usan el filtro del catálogo y
+	// el formulario del evento. Pública
+	categorias(): HttpResourceRef<Categoria[] | undefined> {
+		return httpResource<Categoria[]>(() => '/api/catalogo/categorias');
+	}
+
 	// La imagen es pública: va directo en un <img>, sin Blob ni token
 	urlDeImagen(idEvento: number): string {
 		return `/api/catalogo/${idEvento}/imagen`;
@@ -44,6 +50,9 @@ function parametros(filtros: FiltrosDelCatalogo): Record<string, string> {
 	}
 	if (filtros.hasta !== null) {
 		resultado['hasta'] = filtros.hasta;
+	}
+	if (filtros.categoria !== null) {
+		resultado['categoria'] = String(filtros.categoria);
 	}
 	if (filtros.pagina > 0) {
 		resultado['pagina'] = String(filtros.pagina);

@@ -1,5 +1,5 @@
 import { Evento } from '../../../core/modelos/evento';
-import { aDatos, aFormulario, FORMULARIO_VACIO } from './formulario-de-evento';
+import { aDatos, aFormulario, FORMULARIO_VACIO, mismoLugar } from './formulario-de-evento';
 
 const JAZZ: Evento = {
   idEvento: 5,
@@ -10,6 +10,9 @@ const JAZZ: Evento = {
   horaInicio: '22:00:00',
   horaFin: '03:00:00',
   lugar: 'Teatro Municipal',
+  idCategoria: 1,
+  categoria: 'Concierto',
+  postergaciones: [],
   restriccionEdad: 18,
   limiteCompra: 4,
   estado: 'BORRADOR',
@@ -23,10 +26,13 @@ describe('aFormulario', () => {
     expect(aFormulario(JAZZ)).toEqual({
       nombre: 'Noche de jazz',
       descripcion: 'Cuarteto',
+      idCategoria: '1',
       fecha: '2026-10-04',
       horaInicio: '22:00',
       horaFin: '03:00',
       lugar: 'Teatro Municipal',
+      direccionLugar: '',
+      capacidadLugar: '',
       restriccionEdad: '18',
       limiteCompra: '4',
     });
@@ -55,6 +61,9 @@ describe('aDatos', () => {
       horaInicio: '22:00',
       horaFin: '03:00',
       lugar: 'Teatro Municipal',
+      idCategoria: 1,
+      direccionLugar: null,
+      capacidadLugar: null,
       restriccionEdad: 18,
       limiteCompra: 4,
     });
@@ -67,5 +76,28 @@ describe('aDatos', () => {
     expect(datos.descripcion).toBeNull();
     expect(datos.restriccionEdad).toBeNull();
     expect(datos.limiteCompra).toBeNull();
+  });
+});
+
+// CU-10 RF-30 a RF-32 (HU-26)
+describe('lugar y categoría', () => {
+  it('la categoría viaja como número y los datos de un lugar nuevo, recortados', () => {
+    const datos = aDatos({
+      ...aFormulario(JAZZ),
+      idCategoria: '4',
+      lugar: 'Estadio Nuevo',
+      direccionLugar: '  Av. Grigotá  ',
+      capacidadLugar: '40000',
+    });
+
+    expect(datos.idCategoria).toBe(4);
+    expect(datos.direccionLugar).toBe('Av. Grigotá');
+    expect(datos.capacidadLugar).toBe(40000);
+  });
+
+  // RF-31: el mismo nombre sin distinguir mayúsculas ni espacios de los extremos
+  it('reconoce el mismo lugar con otras mayúsculas', () => {
+    expect(mismoLugar('  teatro MUNICIPAL ', 'Teatro Municipal')).toBe(true);
+    expect(mismoLugar('Teatro', 'Teatro Municipal')).toBe(false);
   });
 });

@@ -22,6 +22,8 @@ const JAZZ: EventoDelCatalogo = {
   horaInicio: '22:00:00',
   horaFin: '03:00:00',
   lugar: 'Teatro Municipal',
+  idCategoria: 1,
+  categoria: 'Concierto',
   restriccionEdad: 18,
   limiteCompra: 4,
   ventaAbierta: true,

@@ -19,6 +19,9 @@ const JAZZ: Evento = {
   horaInicio: '22:00:00',
   horaFin: '03:00:00',
   lugar: 'Teatro Municipal',
+  idCategoria: 1,
+  categoria: 'Concierto',
+  postergaciones: [],
   restriccionEdad: null,
   limiteCompra: null,
   estado: 'BORRADOR',
@@ -187,6 +190,37 @@ describe('EstadoEventoPage', () => {
 
       expect(botones()).toEqual([]);
       expect(texto()).toContain('definitivo');
+    });
+  });
+
+  // CU-12 RF-36: el historial de postergaciones, del más antiguo al más reciente
+  describe('historial de postergaciones', () => {
+    it('muestra cada postergación con sus fechas y cuándo se hizo', async () => {
+      await abrir({
+        ...enEstado('POSTERGADO'),
+        fechaOriginal: '2026-10-04',
+        postergaciones: [
+          { fechaAnterior: '2026-10-04', fechaNueva: '2026-11-01', fechaHora: '2026-09-02T10:15:00', idUsuario: 1 },
+          { fechaAnterior: '2026-11-01', fechaNueva: '2026-12-06', fechaHora: '2026-09-20T18:00:30', idUsuario: 3 },
+        ],
+      });
+
+      const filas = Array.from(pantalla().querySelectorAll('.historial li')).map((fila) =>
+        Array.from(fila.children)
+          .map((parte) => parte.textContent?.replace(/\s+/g, ' ').trim())
+          .join(' '),
+      );
+      expect(texto()).toContain('Historial de postergaciones');
+      expect(filas).toEqual([
+        '04/10/2026 → 01/11/2026 Postergado el 02/09/2026, 10:15',
+        '01/11/2026 → 06/12/2026 Postergado el 20/09/2026, 18:00',
+      ]);
+    });
+
+    it('sin postergaciones no muestra el historial', async () => {
+      await abrir(enEstado('ACTIVO'));
+
+      expect(texto()).not.toContain('Historial de postergaciones');
     });
   });
 

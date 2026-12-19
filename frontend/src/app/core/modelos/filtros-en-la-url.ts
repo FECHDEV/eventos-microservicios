@@ -20,12 +20,18 @@ function fechaDeLaUrl(valor: string | null): string | null {
 	return !Number.isNaN(fecha.getTime()) && fecha.toISOString().startsWith(valor) ? valor : null;
 }
 
+// El id de una categoría: un entero positivo; cualquier otra cosa no filtra
+function categoriaDeLaUrl(valor: string | null): number | null {
+	return valor !== null && /^[1-9]\d{0,17}$/.test(valor) ? Number(valor) : null;
+}
+
 export function leerFiltros(consulta: ParamMap): FiltrosDelCatalogo {
 	const texto = consulta.get('texto')?.trim() ?? '';
 	return {
 		texto: texto === '' ? null : texto,
 		desde: fechaDeLaUrl(consulta.get('desde')),
 		hasta: fechaDeLaUrl(consulta.get('hasta')),
+		categoria: categoriaDeLaUrl(consulta.get('categoria')),
 		pagina: paginaDeLaUrl(consulta.get('pagina')),
 	};
 }
@@ -36,6 +42,7 @@ export function aConsulta(filtros: FiltrosDelCatalogo): Record<string, string | 
 		texto: filtros.texto ?? undefined,
 		desde: filtros.desde ?? undefined,
 		hasta: filtros.hasta ?? undefined,
+		categoria: filtros.categoria ?? undefined,
 		pagina: filtros.pagina > 0 ? filtros.pagina : undefined,
 	};
 }
