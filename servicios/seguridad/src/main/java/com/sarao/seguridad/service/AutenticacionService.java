@@ -90,7 +90,7 @@ public class AutenticacionService {
 	}
 
 	public List<Usuario> cuentas(Collection<Long> ids) {
-		return usuarioRepository.findAllById(ids);
+		return usuarioRepository.cuentasPorId(ids);
 	}
 
 	public List<Usuario> clientes(LocalDateTime desde, LocalDateTime hasta) {

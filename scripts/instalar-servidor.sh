@@ -72,7 +72,7 @@ levantar() {
 	# base y no se prueba iniciar sesión: los intentos fallidos suman al límite por IP
 	for _ in $(seq 1 60); do
 		ADMINS=$("${COMPOSE[@]}" exec -T base sh -c \
-			"MYSQL_PWD=\$MYSQL_ROOT_PASSWORD mysql -uroot -N -e \"select count(*) from seguridad_db.usuario where rol='ADMINISTRADOR'\"" \
+			"MYSQL_PWD=\$MYSQL_ROOT_PASSWORD mysql -uroot -N -e \"select count(*) from seguridad_db.personal p join seguridad_db.rol r on r.id_rol = p.id_rol where r.codigo='ADMINISTRADOR'\"" \
 			2>/dev/null | tr -d '\r' || true)
 		if [ "${ADMINS:-0}" -gt 0 ] 2>/dev/null && curl -fsS -o /dev/null "https://$(valor SARAO_DOMINIO)/api/catalogo"; then
 			echo "Administrador creado y sitio por HTTPS."

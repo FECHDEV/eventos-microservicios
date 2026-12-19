@@ -42,6 +42,7 @@ import com.sarao.seguridad.dto.CambioContrasenaRequest;
 import com.sarao.seguridad.dto.InicioSesionRequest;
 import com.sarao.seguridad.entity.RecuperacionContrasena;
 import com.sarao.seguridad.entity.Rol;
+import com.sarao.seguridad.entity.RolPersonal;
 import com.sarao.seguridad.entity.Usuario;
 import com.sarao.seguridad.exception.ContrasenaActualIncorrectaException;
 import com.sarao.seguridad.exception.CredencialesIncorrectasException;
@@ -116,7 +117,7 @@ class AutenticacionServiceTest {
 	@Test
 	void administradorIniciaSesionIgualQueUnCliente() {
 		Usuario admin = Usuario.crearAdministrador("Administrador", "Inicial", "admin@eventos.com", HASH_SECRETA12,
-				FECHA_REGISTRO);
+				RolPersonal.de(Rol.ADMINISTRADOR), FECHA_REGISTRO);
 		ReflectionTestUtils.setField(admin, "idUsuario", 1L);
 		given(usuarioRepository.findByCorreo("admin@eventos.com")).willReturn(Optional.of(admin));
 

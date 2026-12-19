@@ -39,11 +39,12 @@ public class UsuariosController {
 				UsuarioResumenResponse::from);
 	}
 
-	// RF-23: alta de un miembro del personal
+	// RF-23: alta de un miembro del personal. Quien lo da de alta queda registrado (RF-29)
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	public UsuarioResumenResponse darDeAlta(@Valid @RequestBody AltaPersonalRequest solicitud) {
-		return UsuarioResumenResponse.from(gestionUsuariosService.darDeAlta(solicitud));
+	public UsuarioResumenResponse darDeAlta(@AuthenticationPrincipal Long idAdministrador,
+			@Valid @RequestBody AltaPersonalRequest solicitud) {
+		return UsuarioResumenResponse.from(gestionUsuariosService.darDeAlta(idAdministrador, solicitud));
 	}
 
 	@PutMapping("/{idUsuario}/rol")

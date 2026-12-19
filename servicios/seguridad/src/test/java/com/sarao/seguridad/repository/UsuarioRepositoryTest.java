@@ -21,6 +21,7 @@ import org.springframework.test.context.ActiveProfiles;
 
 import com.sarao.seguridad.entity.EstadoCuenta;
 import com.sarao.seguridad.entity.Rol;
+import com.sarao.seguridad.entity.RolPersonal;
 import com.sarao.seguridad.entity.Usuario;
 
 @DataJpaTest
@@ -37,8 +38,21 @@ class UsuarioRepositoryTest {
 	@Autowired
 	private UsuarioRepository usuarioRepository;
 
-	private static Usuario administrador(String correo) {
-		return Usuario.crearAdministrador("Administrador", "Inicial", correo, "$2a$10$hash", FECHA_REGISTRO);
+	@Autowired
+	private RolPersonalRepository rolPersonalRepository;
+
+	// En la aplicación las carga CatalogoDeRoles al arrancar; acá, dentro de la transacción del test
+	private RolPersonal rol(Rol rol) {
+		return rolPersonalRepository.findByCodigo(rol.name()).orElseGet(() -> em.persist(RolPersonal.de(rol)));
+	}
+
+	private Usuario administrador(String correo) {
+		return Usuario.crearAdministrador("Administrador", "Inicial", correo, "$2a$10$hash", rol(Rol.ADMINISTRADOR),
+				FECHA_REGISTRO);
+	}
+
+	private Usuario personal(String nombre, String apellido, String correo, Rol rol, LocalDateTime fechaRegistro) {
+		return Usuario.crearPersonal(nombre, apellido, correo, "$2a$10$hash", null, rol(rol), null, fechaRegistro);
 	}
 
 	private static Usuario cliente(String correo) {
@@ -124,8 +138,7 @@ class UsuarioRepositoryTest {
 	void existsByRolIndicaSiHayAlgunAdministrador() {
 		// La H2 es compartida: un @SpringBootTest que arrancó antes pudo crear el administrador inicial. El borrado se
 		// deshace al terminar el test
-		em.getEntityManager().createQuery("delete from Usuario u where u.rol = :rol")
-				.setParameter("rol", Rol.ADMINISTRADOR).executeUpdate();
+		vaciarUsuarios();
 		em.persist(cliente("ana@mail.com"));
 		em.flush();
 		em.clear();
@@ -178,16 +191,16 @@ class UsuarioRepositoryTest {
 
 	private void vaciarUsuarios() {
 		em.getEntityManager().createQuery("delete from RecuperacionContrasena").executeUpdate();
+		em.getEntityManager().createQuery("delete from Cliente").executeUpdate();
+		em.getEntityManager().createQuery("delete from Personal").executeUpdate();
 		em.getEntityManager().createQuery("delete from Usuario").executeUpdate();
 	}
 
 	private void registrarUsuariosDeBusqueda() {
 		em.persist(Usuario.crearAdministrador("Administrador", "Inicial", "admin@eventos.com", "$2a$10$hash",
-				LocalDateTime.of(2026, 9, 9, 10, 0)));
+				rol(Rol.ADMINISTRADOR), LocalDateTime.of(2026, 9, 9, 10, 0)));
 		em.persist(cliente("Ana", "Rojas", "ana@mail.com", LocalDateTime.of(2026, 9, 10, 10, 0)));
-		Usuario beto = cliente("Beto", "Anaya", "beto@mail.com", LocalDateTime.of(2026, 9, 11, 10, 0));
-		beto.asignarRol(Rol.PERSONAL);
-		em.persist(beto);
+		em.persist(personal("Beto", "Anaya", "beto@mail.com", Rol.PERSONAL, LocalDateTime.of(2026, 9, 11, 10, 0)));
 		Usuario carla = cliente("Carla", "Paz", "carla@mail.com", LocalDateTime.of(2026, 9, 12, 10, 0));
 		carla.desactivar();
 		em.persist(carla);
@@ -200,23 +213,25 @@ class UsuarioRepositoryTest {
 		return pagina.getContent().stream().map(Usuario::getCorreo).toList();
 	}
 
+	// HU-27: el rol cambia en personal.id_rol; ya no hay cliente que pase al personal (CU-09 RF-25), así que la
+	// fecha de nacimiento conservada de este test dejó de tener sentido
 	@Test
-	void rolYEstadoSeGuardanYLaFechaDeNacimientoSeConserva() {
-		Long id = em.persistAndGetId(cliente("ana@mail.com"), Long.class);
+	void rolYEstadoSeGuardan() {
+		Long id = em.persistAndGetId(personal("Beto", "Anaya", "beto@mail.com", Rol.PERSONAL, FECHA_REGISTRO), Long.class);
 		em.flush();
 		em.clear();
 
-		Usuario ana = usuarioRepository.findById(id).orElseThrow();
-		ana.asignarRol(Rol.PERSONAL);
-		ana.desactivar();
+		Usuario beto = usuarioRepository.findById(id).orElseThrow();
+		beto.asignarRol(rol(Rol.CONTADOR));
+		beto.desactivar();
 		em.flush();
 		em.clear();
 
 		Usuario leida = usuarioRepository.findById(id).orElseThrow();
-		assertThat(leida.getRol()).isEqualTo(Rol.PERSONAL);
+		assertThat(leida.getIdUsuario()).isEqualTo(id);
+		assertThat(leida.getRol()).isEqualTo(Rol.CONTADOR);
 		assertThat(leida.getEstado()).isEqualTo(EstadoCuenta.DESACTIVADA);
 		assertThat(leida.estaActiva()).isFalse();
-		assertThat(leida.getFechaNacimiento()).isEqualTo(NACIMIENTO);
 
 		leida.activar();
 		em.flush();
@@ -284,18 +299,19 @@ class UsuarioRepositoryTest {
 				.containsExactly("dan_i@mail.com", "carla@mail.com", "ana@mail.com");
 	}
 
+	// CU-09 RF-34. HU-27: reemplaza al índice idx_usuario_rol_estado, porque el rol pasó de usuario a personal.id_rol
 	@Test
-	void laTablaUsuarioTieneUnIndicePorRolYEstado() {
-		// El bloqueo de administradores activos filtra por rol y estado: sin índice, MySQL bloquea en cada operación de
-		// CU-09 todas las filas que recorre, y hasta un registro nuevo o un cambio de contraseña quedan esperando
+	void laTablaPersonalTieneUnIndicePorRol() {
+		// El bloqueo de administradores activos busca por rol: sin índice, MySQL bloquea en cada operación de CU-09
+		// todas las filas de personal que recorre, y un alta de personal o un cambio de rol quedan esperando
 		java.util.List<?> columnas = em.getEntityManager().createNativeQuery("""
 				select column_name from information_schema.index_columns
-				where upper(table_name) = 'USUARIO' and upper(index_name) = 'IDX_USUARIO_ROL_ESTADO'
+				where upper(table_name) = 'PERSONAL' and upper(index_name) = 'IDX_PERSONAL_ROL'
 				order by ordinal_position
 				""").getResultList();
 
 		assertThat(columnas).extracting(columna -> String.valueOf(columna).toLowerCase(java.util.Locale.ROOT))
-				.containsExactly("rol", "estado");
+				.containsExactly("id_rol");
 	}
 
 	@Test
@@ -306,5 +322,147 @@ class UsuarioRepositoryTest {
 		// Sin el escape, "n_" también encontraría "ana" y "anaya"
 		assertThat(correos(usuarioRepository.buscar(null, null, null, "%n!_%", TODOS))).containsExactly("dan_i@mail.com");
 		assertThat(correos(usuarioRepository.buscar(null, null, null, "%!%%", TODOS))).isEmpty();
+	}
+
+	// --- HU-27: usuario se separa en cliente, personal y rol ---
+
+	private Number contar(String sql, Object id) {
+		return (Number) em.getEntityManager().createNativeQuery(sql).setParameter("id", id).getSingleResult();
+	}
+
+	// CU-01 RF-18
+	@Test
+	void unClienteGuardaSuFechaEnClienteYNoTieneFilaEnPersonal() {
+		Long id = em.persistAndGetId(cliente("ana@mail.com"), Long.class);
+		em.flush();
+		em.clear();
+
+		assertThat(contar("select count(*) from cliente where id_usuario = :id", id).intValue()).isEqualTo(1);
+		assertThat(contar("select count(*) from personal where id_usuario = :id", id).intValue()).isZero();
+		assertThat(em.getEntityManager()
+				.createNativeQuery("select fecha_nacimiento from cliente where id_usuario = :id").setParameter("id", id)
+				.getSingleResult().toString()).isEqualTo("2000-05-20");
+	}
+
+	// CU-09 RF-29
+	@Test
+	void unEmpleadoGuardaRolFechaYQuienLoDioDeAltaYNoTieneFilaEnCliente() {
+		Long idAdmin = em.persistAndGetId(administrador("admin@eventos.com"), Long.class);
+		Usuario alta = Usuario.crearPersonal("Mariela", "Suárez", "mariela@mail.com", "$2a$10$hash", null,
+				rol(Rol.CONTADOR), em.find(Usuario.class, idAdmin), FECHA_REGISTRO);
+		Long id = em.persistAndGetId(alta, Long.class);
+		em.flush();
+		em.clear();
+
+		Object[] fila = (Object[]) em.getEntityManager().createNativeQuery("""
+				select r.codigo, p.id_usuario_alta, p.fecha_alta from personal p join rol r on r.id_rol = p.id_rol
+				where p.id_usuario = :id""").setParameter("id", id).getSingleResult();
+		assertThat(fila[0]).isEqualTo("CONTADOR");
+		assertThat(((Number) fila[1]).longValue()).isEqualTo(idAdmin);
+		assertThat(fila[2]).isNotNull();
+		assertThat(contar("select count(*) from cliente where id_usuario = :id", id).intValue()).isZero();
+		Usuario leida = usuarioRepository.findById(id).orElseThrow();
+		assertThat(leida.getPersonal().getUsuarioAlta().getIdUsuario()).isEqualTo(idAdmin);
+		assertThat(leida.getPersonal().getFechaAlta()).isEqualTo(FECHA_REGISTRO);
+	}
+
+	// CU-09 RF-32
+	@Test
+	void elAdministradorInicialNoTieneQuienLoDioDeAlta() {
+		Long id = em.persistAndGetId(administrador("admin@eventos.com"), Long.class);
+		em.flush();
+		em.clear();
+
+		assertThat(contar("select count(*) from personal where id_usuario = :id and id_usuario_alta is null", id)
+				.intValue()).isEqualTo(1);
+	}
+
+	// CU-09 RF-30
+	@Test
+	void cambiarElRolActualizaPersonalSinCambiarElIdUsuario() {
+		Long id = em.persistAndGetId(personal("Beto", "Anaya", "beto@mail.com", Rol.PERSONAL, FECHA_REGISTRO), Long.class);
+		em.flush();
+		em.clear();
+
+		usuarioRepository.findById(id).orElseThrow().asignarRol(rol(Rol.ORGANIZADOR));
+		em.flush();
+		em.clear();
+
+		assertThat(em.getEntityManager().createNativeQuery(
+				"select r.codigo from personal p join rol r on r.id_rol = p.id_rol where p.id_usuario = :id")
+				.setParameter("id", id).getSingleResult()).isEqualTo("ORGANIZADOR");
+		assertThat(contar("select count(*) from usuario where id_usuario = :id", id).intValue()).isEqualTo(1);
+	}
+
+	// CU-09 RF-25: el cliente no tiene rol del personal que cambiar
+	@Test
+	void aUnClienteNoSeLeAsignaUnRolDelPersonal() {
+		Usuario ana = cliente("ana@mail.com");
+
+		assertThatThrownBy(() -> ana.asignarRol(rol(Rol.PERSONAL))).isInstanceOf(IllegalStateException.class);
+		assertThat(ana.getRol()).isEqualTo(Rol.CLIENTE);
+	}
+
+	// HU-27: la tabla usuario pierde rol y fecha_nacimiento
+	@Test
+	void laTablaUsuarioYaNoTieneRolNiFechaDeNacimiento() {
+		@SuppressWarnings("unchecked")
+		List<Object> columnas = em.getEntityManager().createNativeQuery("""
+				select lower(column_name) from information_schema.columns where upper(table_name) = 'USUARIO'
+				""").getResultList();
+
+		assertThat(columnas).containsExactlyInAnyOrder("id_usuario", "nombre", "apellido", "correo", "contrasena",
+				"telefono", "estado", "fecha_registro");
+	}
+
+	// CU-09 RF-31
+	@Test
+	void elCodigoDelRolEsUnico() {
+		rol(Rol.CONTADOR);
+		em.flush();
+
+		assertThatThrownBy(() -> {
+			em.persist(RolPersonal.de(Rol.CONTADOR));
+			em.flush();
+		}).isInstanceOf(org.hibernate.exception.ConstraintViolationException.class);
+	}
+
+	@Test
+	void cuentasPorIdYClientesParaReporteNoMezclanAlPersonal() {
+		vaciarUsuarios();
+		registrarUsuariosDeBusqueda();
+		List<Long> ids = usuarioRepository.findAll().stream().map(Usuario::getIdUsuario).toList();
+		em.clear();
+
+		assertThat(usuarioRepository.cuentasPorId(ids)).hasSize(5);
+		assertThat(usuarioRepository.clientesParaReporte(null, null)).extracting(Usuario::getCorreo)
+				.containsExactly("ana@mail.com", "carla@mail.com", "dan_i@mail.com");
+	}
+
+	// Una consulta para la página y otra para el total: cliente, personal y rol vienen en la misma, sin N+1
+	@Test
+	void buscarYLasConsultasEnLoteNoHacenUnaConsultaPorFila() {
+		vaciarUsuarios();
+		registrarUsuariosDeBusqueda();
+		List<Long> ids = usuarioRepository.findAll().stream().map(Usuario::getIdUsuario).toList();
+		em.clear();
+		org.hibernate.stat.Statistics estadisticas = em.getEntityManager().getEntityManagerFactory()
+				.unwrap(org.hibernate.SessionFactory.class).getStatistics();
+		estadisticas.setStatisticsEnabled(true);
+		try {
+			estadisticas.clear();
+			List<Rol> roles = usuarioRepository.buscar(null, null, null, null, TODOS).getContent().stream()
+					.map(Usuario::getRol).toList();
+			assertThat(roles).hasSize(5);
+			assertThat(estadisticas.getPrepareStatementCount()).isLessThanOrEqualTo(2);
+
+			em.clear();
+			estadisticas.clear();
+			usuarioRepository.cuentasPorId(ids).forEach(Usuario::getRol);
+			usuarioRepository.clientesParaReporte(null, null).forEach(Usuario::getFechaNacimiento);
+			assertThat(estadisticas.getPrepareStatementCount()).isEqualTo(2);
+		} finally {
+			estadisticas.setStatisticsEnabled(false);
+		}
 	}
 }

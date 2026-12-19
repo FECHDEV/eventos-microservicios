@@ -33,6 +33,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import com.sarao.seguridad.entity.EstadoCuenta;
 import com.sarao.seguridad.entity.Rol;
+import com.sarao.seguridad.entity.RolPersonal;
 import com.sarao.seguridad.entity.Usuario;
 import com.sarao.seguridad.dto.AltaPersonalRequest;
 import com.sarao.seguridad.exception.ClienteYPersonalSeparadosException;
@@ -42,6 +43,7 @@ import com.sarao.seguridad.exception.RolDeCuentaDesactivadaException;
 import com.sarao.seguridad.exception.RolPropioNoModificableException;
 import com.sarao.seguridad.exception.UltimoAdministradorActivoException;
 import com.sarao.seguridad.exception.UsuarioNoEncontradoException;
+import com.sarao.seguridad.repository.RolPersonalRepository;
 import com.sarao.seguridad.repository.UsuarioRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -55,6 +57,9 @@ class GestionUsuariosServiceTest {
 	private UsuarioRepository usuarioRepository;
 
 	@Mock
+	private RolPersonalRepository rolPersonalRepository;
+
+	@Mock
 	private PasswordEncoder passwordEncoder;
 
 	private static final ZoneId ZONA = ZoneId.of("America/La_Paz");
@@ -64,7 +69,7 @@ class GestionUsuariosServiceTest {
 
 	@BeforeEach
 	void crearServicio() {
-		servicio = new GestionUsuariosService(usuarioRepository, passwordEncoder,
+		servicio = new GestionUsuariosService(usuarioRepository, rolPersonalRepository, passwordEncoder,
 				Clock.fixed(AHORA.atZone(ZONA).toInstant(), ZONA));
 	}
 
@@ -124,7 +129,7 @@ class GestionUsuariosServiceTest {
 
 	private static Usuario administrador(long id) {
 		return conId(Usuario.crearAdministrador("Administrador", "Inicial", "admin" + id + "@eventos.com", "$2a$10$hash",
-				REGISTRO), id);
+				RolPersonal.de(Rol.ADMINISTRADOR), REGISTRO), id);
 	}
 
 	private static Usuario ana() {
@@ -144,8 +149,15 @@ class GestionUsuariosServiceTest {
 	// --- cambiarRol ---
 
 	private static Usuario personal(long id, Rol rol) {
-		return conId(Usuario.crearPersonal("Jorge", "Méndez", "jorge" + id + "@mail.com", "$2a$10$hash", null, rol,
-				REGISTRO), id);
+		return conId(Usuario.crearPersonal("Jorge", "Méndez", "jorge" + id + "@mail.com", "$2a$10$hash", null,
+				RolPersonal.de(rol), null, REGISTRO), id);
+	}
+
+	// La fila de la tabla rol que el servicio busca para asignarla
+	private RolPersonal rolDeLaTabla(Rol rol) {
+		RolPersonal fila = RolPersonal.de(rol);
+		given(rolPersonalRepository.obtener(rol)).willReturn(fila);
+		return fila;
 	}
 
 	@Test
@@ -153,10 +165,14 @@ class GestionUsuariosServiceTest {
 		Usuario jorge = personal(ID_ANA, Rol.PERSONAL);
 		administradoresActivos(administrador(ID_ADMIN));
 		cuenta(jorge);
+		RolPersonal contador = rolDeLaTabla(Rol.CONTADOR);
 
 		assertThat(servicio.cambiarRol(ID_ADMIN, ID_ANA, Rol.CONTADOR)).isSameAs(jorge);
 
 		assertThat(jorge.getRol()).isEqualTo(Rol.CONTADOR);
+		// CU-09 RF-30: cambia personal.id_rol, con el mismo id_usuario
+		assertThat(jorge.getPersonal().getRol()).isSameAs(contador);
+		assertThat(jorge.getIdUsuario()).isEqualTo(ID_ANA);
 		InOrder orden = inOrder(usuarioRepository);
 		orden.verify(usuarioRepository).findConBloqueoByRolAndEstadoOrderByIdUsuario(Rol.ADMINISTRADOR, EstadoCuenta.ACTIVA);
 		orden.verify(usuarioRepository).findConBloqueoByIdUsuario(ID_ANA);
@@ -219,6 +235,7 @@ class GestionUsuariosServiceTest {
 		Usuario otro = administrador(ID_OTRO_ADMIN);
 		administradoresActivos(administrador(ID_ADMIN), otro);
 		cuenta(otro);
+		rolDeLaTabla(Rol.PERSONAL);
 
 		assertThat(servicio.cambiarRol(ID_ADMIN, ID_OTRO_ADMIN, Rol.PERSONAL).getRol()).isEqualTo(Rol.PERSONAL);
 	}
@@ -226,7 +243,7 @@ class GestionUsuariosServiceTest {
 	@Test
 	void filaQueYaNoEsAdministradorActivoNoCuentaComoOtroAdministrador() {
 		Usuario yaDegradado = administrador(ID_ADMIN);
-		yaDegradado.asignarRol(Rol.PERSONAL);
+		yaDegradado.asignarRol(RolPersonal.de(Rol.PERSONAL));
 		Usuario otro = administrador(ID_OTRO_ADMIN);
 		administradoresActivos(yaDegradado, otro);
 		cuenta(otro);
@@ -288,8 +305,11 @@ class GestionUsuariosServiceTest {
 	void daDeAltaAlPersonalActivoConLaContrasenaCifradaYSinFechaDeNacimiento() {
 		given(passwordEncoder.encode("Secreta12")).willReturn("$2a$10$cifrada");
 		given(usuarioRepository.saveAndFlush(any())).willAnswer(invocacion -> invocacion.getArgument(0));
+		RolPersonal contador = rolDeLaTabla(Rol.CONTADOR);
+		Usuario admin = administrador(ID_ADMIN);
+		given(usuarioRepository.getReferenceById(ID_ADMIN)).willReturn(admin);
 
-		Usuario mariela = servicio.darDeAlta(alta(Rol.CONTADOR));
+		Usuario mariela = servicio.darDeAlta(ID_ADMIN, alta(Rol.CONTADOR));
 
 		assertThat(mariela.getCorreo()).isEqualTo("mariela.suarez.90@mail.com");
 		assertThat(mariela.getRol()).isEqualTo(Rol.CONTADOR);
@@ -298,13 +318,18 @@ class GestionUsuariosServiceTest {
 		assertThat(mariela.getTelefono()).isNull();
 		assertThat(mariela.getFechaNacimiento()).isNull();
 		assertThat(mariela.getFechaRegistro()).isEqualTo(AHORA);
+		// CU-09 RF-29: una sola cuenta, del personal y no cliente, con quién y cuándo la dio de alta
+		assertThat(mariela.getCliente()).isNull();
+		assertThat(mariela.getPersonal().getRol()).isSameAs(contador);
+		assertThat(mariela.getPersonal().getUsuarioAlta()).isSameAs(admin);
+		assertThat(mariela.getPersonal().getFechaAlta()).isEqualTo(AHORA);
 	}
 
 	@Test
 	void correoQueYaTieneCuentaSeRechazaSinCifrarNiGuardar() {
 		given(usuarioRepository.existsByCorreo("mariela.suarez.90@mail.com")).willReturn(true);
 
-		assertThatThrownBy(() -> servicio.darDeAlta(alta(Rol.ORGANIZADOR))).isInstanceOf(CuentaExistenteException.class);
+		assertThatThrownBy(() -> servicio.darDeAlta(ID_ADMIN, alta(Rol.ORGANIZADOR))).isInstanceOf(CuentaExistenteException.class);
 
 		then(passwordEncoder).shouldHaveNoInteractions();
 		then(usuarioRepository).should(never()).saveAndFlush(any());
@@ -313,19 +338,18 @@ class GestionUsuariosServiceTest {
 	@Test
 	void dosAltasSimultaneasConElMismoCorreoTerminanEnCuentaExistente() {
 		given(passwordEncoder.encode(any())).willReturn("$2a$10$cifrada");
+		rolDeLaTabla(Rol.PERSONAL);
 		given(usuarioRepository.saveAndFlush(any())).willThrow(new DataIntegrityViolationException("duplicado",
 				new org.hibernate.exception.ConstraintViolationException("duplicado",
 						new java.sql.SQLException("Duplicate entry", "23000", 1062),
 						org.hibernate.exception.ConstraintViolationException.ConstraintKind.UNIQUE, "uk_usuario_correo")));
 
-		assertThatThrownBy(() -> servicio.darDeAlta(alta(Rol.PERSONAL))).isInstanceOf(CuentaExistenteException.class);
+		assertThatThrownBy(() -> servicio.darDeAlta(ID_ADMIN, alta(Rol.PERSONAL))).isInstanceOf(CuentaExistenteException.class);
 	}
 
 	@Test
 	void unClienteNoSeDaDeAlta() {
-		given(passwordEncoder.encode(any())).willReturn("$2a$10$cifrada");
-
-		assertThatThrownBy(() -> servicio.darDeAlta(alta(Rol.CLIENTE))).isInstanceOf(IllegalArgumentException.class);
+		assertThatThrownBy(() -> servicio.darDeAlta(ID_ADMIN, alta(Rol.CLIENTE))).isInstanceOf(IllegalArgumentException.class);
 		then(usuarioRepository).should(never()).saveAndFlush(any());
 	}
 

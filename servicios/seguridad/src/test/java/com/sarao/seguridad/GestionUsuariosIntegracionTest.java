@@ -36,8 +36,10 @@ import com.jayway.jsonpath.JsonPath;
 
 import com.sarao.seguridad.entity.Rol;
 import com.sarao.seguridad.exception.UltimoAdministradorActivoException;
+import com.sarao.seguridad.repository.RolPersonalRepository;
 import com.sarao.seguridad.repository.UsuarioRepository;
 import com.sarao.seguridad.service.AdministradorInicial;
+import com.sarao.seguridad.service.CatalogoDeRoles;
 import com.sarao.seguridad.service.GestionUsuariosService;
 
 @SpringBootTest
@@ -63,6 +65,12 @@ class GestionUsuariosIntegracionTest {
 	private AdministradorInicial administradorInicial;
 
 	@Autowired
+	private CatalogoDeRoles catalogoDeRoles;
+
+	@Autowired
+	private RolPersonalRepository rolPersonalRepository;
+
+	@Autowired
 	private GestionUsuariosService gestionUsuariosService;
 
 	@Autowired
@@ -79,6 +87,7 @@ class GestionUsuariosIntegracionTest {
 	void prepararAdministradorYAna() {
 		// La H2 es compartida y otro contexto pudo recrearla sin el administrador inicial; repetir el arranque es
 		// idempotente
+		catalogoDeRoles.run(new DefaultApplicationArguments());
 		administradorInicial.run(new DefaultApplicationArguments());
 		assertThat(mvc.post().uri("/api/auth/registro").contentType(MediaType.APPLICATION_JSON)
 				.content(REGISTRO_DE_ANA).exchange()).hasStatus(HttpStatus.CREATED);
@@ -86,13 +95,17 @@ class GestionUsuariosIntegracionTest {
 		idAna = usuarioRepository.findByCorreo("ana@mail.com").orElseThrow().getIdUsuario();
 		// Personal de Control de acceso, dado de alta como lo hace el Administrador (RF-23)
 		idJorge = usuarioRepository.save(Usuario.crearPersonal("Jorge", "Méndez", "jorge@mail.com",
-				passwordEncoder.encode("Secreta12"), null, Rol.PERSONAL, LocalDateTime.now())).getIdUsuario();
+				passwordEncoder.encode("Secreta12"), null, rolPersonalRepository.obtener(Rol.PERSONAL),
+				usuarioRepository.getReferenceById(idAdmin), LocalDateTime.now())).getIdUsuario();
 	}
 
 	@AfterEach
 	void limpiar() {
 		// Los otros tests de integración inician sesión con el administrador inicial: vuelve a su rol y estado
-		jdbc.update("UPDATE usuario SET rol = 'ADMINISTRADOR', estado = 'ACTIVA' WHERE correo = ?", ADMIN);
+		jdbc.update("UPDATE usuario SET estado = 'ACTIVA' WHERE correo = ?", ADMIN);
+		jdbc.update("""
+				UPDATE personal SET id_rol = (SELECT id_rol FROM rol WHERE codigo = 'ADMINISTRADOR')
+				WHERE id_usuario = (SELECT id_usuario FROM usuario WHERE correo = ?)""", ADMIN);
 		Stream.of("ana@mail.com", "jorge@mail.com", "mariela@mail.com")
 				.forEach(correo -> usuarioRepository.findByCorreo(correo).ifPresent(usuarioRepository::delete));
 	}
@@ -134,8 +147,9 @@ class GestionUsuariosIntegracionTest {
 	}
 
 	private Integer administradoresActivos() {
-		return jdbc.queryForObject("SELECT COUNT(*) FROM usuario WHERE rol = 'ADMINISTRADOR' AND estado = 'ACTIVA'",
-				Integer.class);
+		return jdbc.queryForObject("""
+				SELECT COUNT(*) FROM usuario u JOIN personal p ON p.id_usuario = u.id_usuario JOIN rol r ON r.id_rol = p.id_rol
+				WHERE r.codigo = 'ADMINISTRADOR' AND u.estado = 'ACTIVA'""", Integer.class);
 	}
 
 	@Test
