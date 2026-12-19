@@ -290,6 +290,7 @@ describe('DatosEventoPage', () => {
       await enviar();
 
       expect(eventos.registrados.length).toBe(1);
+      expect(eventos.registrados[0]).toMatchObject({ direccionLugar: null, capacidadLugar: null });
     });
 
     // RF-8: se avisa antes de enviar, con el foco en el primero a corregir
@@ -456,6 +457,19 @@ describe('DatosEventoPage', () => {
       expect(actual.reemplazar).toHaveBeenCalledWith(expect.objectContaining({ descripcion: 'Quinteto' }));
       expect(texto()).toContain('Datos guardados.');
       expect(pagina().tieneCambiosSinGuardar()).toBe(false);
+    });
+
+    // CU-10 RF-35: el lugar recién creado pasa a la lista de registrados, así el
+    // formulario deja de tratarlo como nuevo
+    it('después de guardar vuelve a pedir los lugares registrados', async () => {
+      await abrir('/eventos/5/datos');
+      eventos.respuesta = () => Promise.resolve({ ...JAZZ, lugar: 'Salón Nuevo' });
+      await escribir('lugar', 'Salón Nuevo');
+      const pedidosAntes = eventos.recursoDeLugares.reload.mock.calls.length;
+
+      await enviar();
+
+      expect(eventos.recursoDeLugares.reload.mock.calls.length).toBeGreaterThan(pedidosAntes);
     });
 
     it('editar sin guardar cuenta como cambios sin guardar', async () => {

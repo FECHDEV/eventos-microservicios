@@ -782,11 +782,14 @@ Al implementarlo en HU-26 (19/12/2026) se sumaron estas reglas técnicas:
   respuestas conservan `lugar` como nombre y suman `idCategoria` y `categoria`; la ficha
   (`EventoResponse`) suma `postergaciones`. El gateway no cambia: las dos rutas caen en
   `/api/eventos/**` y `/api/catalogo/**`.
-- **Lugar nuevo en su propia transacción** (`CreacionDeLugar`, `REQUIRES_NEW`). Si dos
-  registros crean el mismo lugar a la vez, el segundo insert espera al primero en el
-  índice único y choca; entonces se relee el lugar con una lectura con bloqueo, que en
-  MySQL ve lo confirmado y no la foto de la transacción. Si el evento fallara después,
-  el lugar queda creado: es un lugar válido para el autocompletado.
+- **Lugar nuevo dentro de la transacción del evento** (19/12/2026, tras la revisión de
+  código; antes se creaba en su propia transacción con `REQUIRES_NEW`, que pedía una
+  segunda conexión con la primera tomada y podía agotar el pool con varios registros a
+  la vez). `LugarRepository.insertarSiNoExiste` usa `insert … on duplicate key update`:
+  si dos registros crean el mismo lugar a la vez, el segundo insert espera al primero
+  en el índice único y, si se confirma, no falla ni pisa sus datos. Después se lee el
+  lugar con una lectura con bloqueo, que en MySQL ve lo confirmado y no la foto de la
+  transacción. Si el evento falla, el lugar nuevo tampoco queda.
 - **Lugar, categoría y postergaciones EAGER y por lotes** (`@BatchSize`). Los DTO se
   arman fuera de la transacción, y así una página trae todo en pocas consultas. Las
   consultas con bloqueo de `evento` no hacen join, y el `FOR UPDATE` no alcanza a

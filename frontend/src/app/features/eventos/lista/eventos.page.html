@@ -36,6 +36,7 @@
             <th scope="col">Fecha</th>
             <th scope="col">Horario</th>
             <th scope="col">Lugar</th>
+            <th scope="col">Categoría</th>
             <th scope="col">Estado</th>
             <th scope="col">Venta</th>
             <th scope="col"><span class="solo-lectores">Acciones</span></th>
@@ -64,6 +65,7 @@
                 </span>
               </td>
               <td data-etiqueta="Lugar">{{ evento.lugar }}</td>
+              <td data-etiqueta="Categoría">{{ evento.categoria }}</td>
               <td data-etiqueta="Estado">
                 <app-estado-de-evento [estado]="evento.estado" [terminado]="yaTermino(evento)" />
               </td>

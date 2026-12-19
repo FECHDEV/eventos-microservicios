@@ -32,8 +32,8 @@ const FERIA: EventoResumen = {
   horaInicio: '10:00:00',
   horaFin: '18:00:00',
   lugar: 'Fexpocruz',
-  idCategoria: 1,
-  categoria: 'Concierto',
+  idCategoria: 5,
+  categoria: 'Feria',
   estado: 'ACTIVO',
   ventaAbierta: true,
   tieneImagen: false,
@@ -146,6 +146,14 @@ describe('EventosPage', () => {
     expect(fila('Feria del libro').textContent).toContain('Abierta');
     expect(texto()).toContain('Página 1 de 2');
     expect(texto()).toContain('21 eventos');
+  });
+
+  // CU-10 RF-36: la categoría también se ve en la lista
+  it('muestra la categoría de cada evento', async () => {
+    await abrir();
+
+    expect(fila('Noche de jazz').querySelector('[data-etiqueta="Categoría"]')?.textContent?.trim()).toBe('Concierto');
+    expect(fila('Feria del libro').querySelector('[data-etiqueta="Categoría"]')?.textContent?.trim()).toBe('Feria');
   });
 
   // decisiones.md → Fecha y horario: de 22:00 a 03:00 termina al día siguiente

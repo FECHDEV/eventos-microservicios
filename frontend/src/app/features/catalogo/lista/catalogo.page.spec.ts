@@ -71,14 +71,25 @@ class CatalogoFalso {
     return `/api/catalogo/${idEvento}/imagen`;
   }
 
-  // CU-05 RF-21
-  categorias() {
-    const recurso = new RecursoFalso<Categoria[]>();
-    recurso.value.set([
+  // CU-05 RF-21. Con «tarde», la lista llega después de abrir la pantalla, como
+  // en el navegador
+  readonly recursoDeCategorias = new RecursoFalso<Categoria[]>();
+
+  constructor(tarde = false) {
+    if (!tarde) {
+      this.llegarCategorias();
+    }
+  }
+
+  llegarCategorias(): void {
+    this.recursoDeCategorias.value.set([
       { idCategoria: 1, nombre: 'Concierto' },
       { idCategoria: 2, nombre: 'Teatro' },
     ]);
-    return recurso;
+  }
+
+  categorias() {
+    return this.recursoDeCategorias;
   }
 }
 
@@ -87,9 +98,13 @@ describe('CatalogoPage', () => {
   let catalogo: CatalogoFalso;
 
   // null: la lista todavía no llegó (o falló)
-  async function abrir(url = '/', contenido: Pagina<EventoDelCatalogoResumen> | null = pagina([JAZZ, FERIA])) {
+  async function abrir(
+    url = '/',
+    contenido: Pagina<EventoDelCatalogoResumen> | null = pagina([JAZZ, FERIA]),
+    categoriasTarde = false,
+  ) {
     TestBed.resetTestingModule();
-    catalogo = new CatalogoFalso();
+    catalogo = new CatalogoFalso(categoriasTarde);
     catalogo.listaFalsa.value.set(contenido ?? undefined);
     TestBed.configureTestingModule({
       providers: [
@@ -251,6 +266,19 @@ describe('CatalogoPage', () => {
     await buscar();
 
     expect(url()).toBe('/?categoria=1');
+  });
+
+  // CU-05 RF-22: si las categorías llegan después de leer la URL, el selector
+  // muestra la elegida y no «Todas»
+  it('muestra la categoría de la URL aunque la lista llegue tarde', async () => {
+    await abrir('/?categoria=2', pagina([JAZZ, FERIA]), true);
+
+    catalogo.llegarCategorias();
+    await harness.fixture.whenStable();
+
+    const selector = pantalla().querySelector<HTMLSelectElement>('#categoria')!;
+    expect(selector.value).toBe('2');
+    expect(selector.selectedOptions[0].text).toBe('Teatro');
   });
 
   // CU-05 RF-23: cada tarjeta muestra la categoría del evento

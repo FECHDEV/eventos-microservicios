@@ -51,6 +51,21 @@ class LugarRepositoryTest {
 				.isInstanceOf(DataIntegrityViolationException.class);
 	}
 
+	// RF-34: insertar un lugar que ya existe no falla ni duplica, y conserva sus datos. Es lo que deja crear el lugar
+	// dentro de la transacción del evento, sin una segunda conexión
+	@Test
+	void insertarSiNoExisteNoDuplicaNiPisaLosDatos() {
+		assertThat(lugarRepository.insertarSiNoExiste("Estadio", "Av. Grigotá", 40_000)).isPositive();
+		lugarRepository.insertarSiNoExiste("Estadio", "Otra", 5);
+		em.clear();
+
+		assertThat(lugarRepository.findAll()).singleElement().satisfies(lugar -> {
+			assertThat(lugar.getNombre()).isEqualTo("Estadio");
+			assertThat(lugar.getDireccion()).isEqualTo("Av. Grigotá");
+			assertThat(lugar.getCapacidad()).isEqualTo(40_000);
+		});
+	}
+
 	// RF-32: la capacidad, si se indica, es mayor que 0; una dirección en blanco queda vacía
 	@Test
 	void capacidadMayorQueCeroYDireccionEnBlancoVacia() {
