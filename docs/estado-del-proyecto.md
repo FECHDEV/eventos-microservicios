@@ -6,8 +6,8 @@ tiene la carpeta local. Al 19/12/2026.
 ## Qué está terminado
 
 - **El sistema:** las 27 historias del `docs/scrum/product-backlog.md` están
-  Hechas: 141 puntos en los sprints 1 a 5 (128 del plan y 13 de la predefensa),
-  más HU-26 y HU-27 del Sprint 6, todavía sin estimar en puntos. El resultado de cada sprint, con pruebas y
+  Hechas: 151 puntos en 6 sprints (128 del plan, 13 de la predefensa y 10 de
+  la defensa: HU-26 y HU-27, 5 cada una). El resultado de cada sprint, con pruebas y
   fechas, está en `docs/scrum/sprints.md`.
 - **El despliegue:** probado en un VPS con `scripts/subir-al-vps.sh`, con una
   compra real, validación de entradas y envío de reportes por correo.

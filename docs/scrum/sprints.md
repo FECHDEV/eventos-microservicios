@@ -166,7 +166,7 @@ decidió con el usuario (`docs/decisiones.md` → «Roles del personal»):
 **Objetivo:** atender la observación de la defensa final del 02/12: de las tablas `evento` y `usuario`
 se pueden sacar otras tablas.
 
-**Backlog:** HU-26 y HU-27, decididas con el usuario el 19/12/2026 (`docs/decisiones.md` → «`evento` se
+**Backlog:** HU-26 y HU-27, 5 puntos cada una (10 en el sprint, 151 en el proyecto), decididas con el usuario el 19/12/2026 (`docs/decisiones.md` → «`evento` se
 separa en `lugar`, `categoria_evento` y `postergacion`» y «`usuario` se separa en `cliente`, `personal`
 y `rol`»). La segunda reemplaza la decisión de la tabla única `usuario`.
 
