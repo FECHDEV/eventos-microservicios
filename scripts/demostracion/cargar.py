@@ -162,6 +162,8 @@ def crear_eventos(organizador):
     if any(evento['nombre'] in ya for evento in eventos):
         raise SystemExit('Ya hay datos de demostración en esta base: no se vuelven a cargar.')
     manana = date.today() + timedelta(days=2)
+    # La categoría va por su id: la lista fija la carga Eventos y Venta al arrancar (HU-26)
+    categorias = {c['nombre']: c['idCategoria'] for c in pedir('GET', '/catalogo/categorias')}
     for evento in eventos:
         # Lo ya ocurrido nace en el futuro para poder vender; al final se mueve a su fecha
         final = DIA + timedelta(days=evento['dias'])
@@ -170,6 +172,7 @@ def crear_eventos(organizador):
         creado = pedir('POST', '/eventos', {
             'nombre': evento['nombre'], 'descripcion': evento['descripcion'], 'fecha': max(inicial, manana).isoformat(),
             'horaInicio': evento['horaInicio'], 'horaFin': evento['horaFin'], 'lugar': evento['lugar'],
+            'idCategoria': categorias[evento['categoria']],
             'restriccionEdad': evento['restriccionEdad'], 'limiteCompra': evento['limiteCompra']}, token=organizador)
         evento['id'] = creado['idEvento']
         imagen = AQUI / 'imagenes' / f"{evento['slug']}.jpg"

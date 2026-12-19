@@ -110,8 +110,10 @@ HCARLOS="Authorization: Bearer $(token carlos@mail.com "$CLAVE")"
 
 echo "== Evento y compra"
 FECHA=$(date -d "+5 days" +%F)
-# El evento lo crea la Organizadora
-EV=$(curl -s -X POST $A/eventos -H "$HOLGA" -H "$J" -d "{\"nombre\":\"Noche de jazz\",\"fecha\":\"$FECHA\",\"horaInicio\":\"20:00\",\"horaFin\":\"23:00\",\"lugar\":\"Teatro\"}" | js 'd["idEvento"]')
+# El evento lo crea la Organizadora. La categoría sale de la lista pública (HU-26)
+CONCIERTO=$(curl -s $A/catalogo/categorias | js '[c["idCategoria"] for c in d if c["nombre"] == "Concierto"][0]')
+EV=$(curl -s -X POST $A/eventos -H "$HOLGA" -H "$J" -d "{\"nombre\":\"Noche de jazz\",\"fecha\":\"$FECHA\",\"horaInicio\":\"20:00\",\"horaFin\":\"23:00\",\"lugar\":\"Teatro\",\"idCategoria\":$CONCIERTO}" | js 'd["idEvento"]')
+espera "el lugar queda registrado" "$(curl -s $A/eventos/lugares -H "$HOLGA" | js '[l["nombre"] for l in d].count("Teatro")')" 1
 TIPO=$(curl -s -X POST $A/eventos/$EV/tipos-entrada -H "$HA" -H "$J" -d '{"nombre":"General","precio":50.00,"cantidadTotal":10}' | js 'd["idTipoEntrada"]')
 espera "activar el evento" "$(cod -X POST $A/eventos/$EV/activacion -H "$HA")" 200
 espera "aparece en el catálogo" "$(curl -s $A/catalogo | js 'd["contenido"][0]["nombre"]')" "Noche de jazz"
