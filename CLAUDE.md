@@ -31,8 +31,8 @@ las decisiones técnicas anteriores del mismo archivo.
 
 | Servicio | Casos de uso | Base | Tablas |
 |---|---|---|---|
-| Seguridad | CU-01 a 04, CU-09 | `seguridad_db` | `usuario`, `recuperacion_contrasena` |
-| Eventos y Venta | CU-05, 06, 08, 10 a 15 | `eventos_db` | `evento`, `tipo_entrada`, `reserva`, `entrada`, `acceso`, `reporte`, `visita_pagina` |
+| Seguridad | CU-01 a 04, CU-09 | `seguridad_db` | `usuario`, `cliente`, `personal`, `rol`, `recuperacion_contrasena` |
+| Eventos y Venta | CU-05, 06, 08, 10 a 15 | `eventos_db` | `evento`, `lugar`, `categoria_evento`, `postergacion`, `tipo_entrada`, `reserva`, `entrada`, `acceso`, `reporte`, `visita_pagina` |
 | Pagos | CU-07 | `pagos_db` | `pago` |
 | Notificaciones | Correo (transversal) | Ninguna | Ninguna |
 | Gateway | Entrada única `/api` | Ninguna | Ninguna |
@@ -170,7 +170,9 @@ acción del Administrador sobre un reporte que ya generó
 
 No contradecirlas sin consultar:
 
-1. **Tabla única `usuario`** con columna discriminadora `rol`.
+1. **`usuario` con `cliente` y `personal` en 1 a 1**, mismo `id_usuario`, y los
+   roles del personal en la tabla `rol` (reemplaza la tabla única el 19/12/2026,
+   `docs/decisiones.md` → «`usuario` se separa en `cliente`, `personal` y `rol`»).
 2. **Sin clase Compra/Venta ni tabla de detalle:** la reserva confirmada más el
    pago cubren ese rol.
 3. **IDs `Long` autoincrementales.**

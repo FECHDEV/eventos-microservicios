@@ -18,9 +18,9 @@ Una línea por sección; cada decisión lleva a su detalle.
 
 - **[0. Microservicios](#0-microservicios)**: corte, comunicación, compra, sesión, reportes y contraseñas.
 - **[Transversales](#transversales)**: [Spring Boot 4.1.1](#spring-boot-411) · [Variables de entorno con prefijo `EVENTOS_`](#variables-de-entorno-con-prefijo-eventos_) · [Despliegue con Docker: cinco servicios (seis en la nube) y un solo origen](#despliegue-con-docker-cinco-servicios-seis-en-la-nube-y-un-solo-origen) · [Proveedor de pago obligatorio en Docker](#proveedor-de-pago-obligatorio-en-docker) · [Límites de nginx y HTTPS con Caddy en el servidor](#límites-de-nginx-y-https-con-caddy-en-el-servidor) · [Tipos del diagrama que no son entidades](#tipos-del-diagrama-que-no-son-entidades) · [El sistema no notifica los imprevistos de los eventos](#el-sistema-no-notifica-los-imprevistos-de-los-eventos) · [Actor "Tiempo": dos mecanismos distintos](#actor-tiempo-dos-mecanismos-distintos) · [Pago: interfaz propia con dos implementaciones](#pago-interfaz-propia-con-dos-implementaciones) · [Requisitos de la materia: tres mejoras](#requisitos-de-la-materia-tres-mejoras)
-- **[1. Seguridad](#1-seguridad)**: [`Usuario` es una sola clase con `rol` enumerado](#usuario-es-una-sola-clase-con-rol-enumerado) · [Sin `codigoAdministrador` ni `codigoPersonal`](#sin-codigoadministrador-ni-codigopersonal) · [Autenticación por JWT stateless](#autenticación-por-jwt-stateless) · [Contraseñas con BCrypt](#contraseñas-con-bcrypt) · [Recuperación de contraseña en tabla aparte](#recuperación-de-contraseña-en-tabla-aparte) · [Administrador inicial con `CommandLineRunner`](#administrador-inicial-con-commandlinerunner) · [Operaciones rechazadas en CU-09](#operaciones-rechazadas-en-cu-09) · [Registro de clientes](#registro-de-clientes) · [Inicio de sesión](#inicio-de-sesión) · [Recuperación de contraseña](#recuperación-de-contraseña) · [Datos personales (CU-04)](#datos-personales-cu-04) · [Gestión de usuarios (CU-09)](#gestión-de-usuarios-cu-09) · [Roles del personal (25/11/2026)](#roles-del-personal-25112026)
+- **[1. Seguridad](#1-seguridad)**: [`usuario` se separa en `cliente`, `personal` y `rol` (19/12/2026)](#usuario-se-separa-en-cliente-personal-y-rol-19122026) · [`Usuario` es una sola clase con `rol` enumerado (reemplazada)](#usuario-es-una-sola-clase-con-rol-enumerado-reemplazada-el-19122026) · [Sin `codigoAdministrador` ni `codigoPersonal`](#sin-codigoadministrador-ni-codigopersonal) · [Autenticación por JWT stateless](#autenticación-por-jwt-stateless) · [Contraseñas con BCrypt](#contraseñas-con-bcrypt) · [Recuperación de contraseña en tabla aparte](#recuperación-de-contraseña-en-tabla-aparte) · [Administrador inicial con `CommandLineRunner`](#administrador-inicial-con-commandlinerunner) · [Operaciones rechazadas en CU-09](#operaciones-rechazadas-en-cu-09) · [Registro de clientes](#registro-de-clientes) · [Inicio de sesión](#inicio-de-sesión) · [Recuperación de contraseña](#recuperación-de-contraseña) · [Datos personales (CU-04)](#datos-personales-cu-04) · [Gestión de usuarios (CU-09)](#gestión-de-usuarios-cu-09) · [Roles del personal (25/11/2026)](#roles-del-personal-25112026)
 - **[2. Notificaciones](#2-notificaciones)**: [Envío de correo detrás de una interfaz `NotificadorCorreo`](#envío-de-correo-detrás-de-una-interfaz-notificadorcorreo) · [El servidor de correo en Docker, con buzones del propio dominio](#el-servidor-de-correo-en-docker-con-buzones-del-propio-dominio)
-- **[3. Gestión de Eventos](#3-gestión-de-eventos)**: [Estado `BORRADOR`](#estado-borrador) · [CU-05 lista eventos activos y postergados](#cu-05-lista-eventos-activos-y-postergados) · [Catálogo de eventos (CU-05)](#catálogo-de-eventos-cu-05) · ["Un evento por fecha" no es una validación del sistema](#un-evento-por-fecha-no-es-una-validación-del-sistema) · [`evento.id_usuario`](#eventoid_usuario) · [`evento.fecha_original`](#eventofecha_original) · [Imagen del evento (amplía el modelo)](#imagen-del-evento-amplía-el-modelo) · [Edición de un evento según su estado](#edición-de-un-evento-según-su-estado) · [Fecha y horario al registrar o editar](#fecha-y-horario-al-registrar-o-editar) · [Restricción de edad y límite de compra](#restricción-de-edad-y-límite-de-compra) · [Cierre automático de la venta con `@Scheduled`](#cierre-automático-de-la-venta-con-scheduled) · [Tipos de entrada según el estado del evento](#tipos-de-entrada-según-el-estado-del-evento) · [Cambiar la cantidad total de un tipo](#cambiar-la-cantidad-total-de-un-tipo) · [Precio de un tipo de entrada](#precio-de-un-tipo-de-entrada) · [Nombre único dentro del evento](#nombre-único-dentro-del-evento) · [Los tipos de entrada no se eliminan](#los-tipos-de-entrada-no-se-eliminan) · [Transiciones de estado del evento (CU-12)](#transiciones-de-estado-del-evento-cu-12) · [La venta se abre al activar y se cierra al cancelar](#la-venta-se-abre-al-activar-y-se-cierra-al-cancelar) · [Fecha nueva al postergar](#fecha-nueva-al-postergar) · [Fecha de nacimiento del Cliente](#fecha-de-nacimiento-del-cliente) · [Espera máxima de un bloqueo en Eventos y Venta](#espera-máxima-de-un-bloqueo-en-eventos-y-venta) · [La entrada conoce su reserva](#la-entrada-conoce-su-reserva) · [Reactivar entradas utilizadas: cuando exista la Venta](#reactivar-entradas-utilizadas-cuando-exista-la-venta) · [Bloqueo del evento al cambiar su estado](#bloqueo-del-evento-al-cambiar-su-estado)
+- **[3. Gestión de Eventos](#3-gestión-de-eventos)**: [Estado `BORRADOR`](#estado-borrador) · [CU-05 lista eventos activos y postergados](#cu-05-lista-eventos-activos-y-postergados) · [Catálogo de eventos (CU-05)](#catálogo-de-eventos-cu-05) · ["Un evento por fecha" no es una validación del sistema](#un-evento-por-fecha-no-es-una-validación-del-sistema) · [`evento.id_usuario`](#eventoid_usuario) · [`evento` se separa en `lugar`, `categoria_evento` y `postergacion` (19/12/2026)](#evento-se-separa-en-lugar-categoria_evento-y-postergacion-19122026) · [`evento.fecha_original` (reemplazada)](#eventofecha_original-reemplazada-el-19122026) · [Imagen del evento (amplía el modelo)](#imagen-del-evento-amplía-el-modelo) · [Edición de un evento según su estado](#edición-de-un-evento-según-su-estado) · [Fecha y horario al registrar o editar](#fecha-y-horario-al-registrar-o-editar) · [Restricción de edad y límite de compra](#restricción-de-edad-y-límite-de-compra) · [Cierre automático de la venta con `@Scheduled`](#cierre-automático-de-la-venta-con-scheduled) · [Tipos de entrada según el estado del evento](#tipos-de-entrada-según-el-estado-del-evento) · [Cambiar la cantidad total de un tipo](#cambiar-la-cantidad-total-de-un-tipo) · [Precio de un tipo de entrada](#precio-de-un-tipo-de-entrada) · [Nombre único dentro del evento](#nombre-único-dentro-del-evento) · [Los tipos de entrada no se eliminan](#los-tipos-de-entrada-no-se-eliminan) · [Transiciones de estado del evento (CU-12)](#transiciones-de-estado-del-evento-cu-12) · [La venta se abre al activar y se cierra al cancelar](#la-venta-se-abre-al-activar-y-se-cierra-al-cancelar) · [Fecha nueva al postergar](#fecha-nueva-al-postergar) · [Fecha de nacimiento del Cliente](#fecha-de-nacimiento-del-cliente) · [Espera máxima de un bloqueo en Eventos y Venta](#espera-máxima-de-un-bloqueo-en-eventos-y-venta) · [La entrada conoce su reserva](#la-entrada-conoce-su-reserva) · [Reactivar entradas utilizadas: cuando exista la Venta](#reactivar-entradas-utilizadas-cuando-exista-la-venta) · [Bloqueo del evento al cambiar su estado](#bloqueo-del-evento-al-cambiar-su-estado)
 - **[4. Venta](#4-venta)**: [Una compra es de un solo tipo de entrada](#una-compra-es-de-un-solo-tipo-de-entrada) · [Límite de compra acumulado por cliente y evento](#límite-de-compra-acumulado-por-cliente-y-evento) · [Restricción de edad contra la fecha del evento](#restricción-de-edad-contra-la-fecha-del-evento) · [`cantidad_disponible` se descuenta al reservar](#cantidad_disponible-se-descuenta-al-reservar) · [Concurrencia sobre el último cupo: bloqueo pesimista](#concurrencia-sobre-el-último-cupo-bloqueo-pesimista) · [Precio congelado en `reserva.precio_unitario`](#precio-congelado-en-reservaprecio_unitario) · [`reserva` y `entrada` no tienen FK a `evento`](#reserva-y-entrada-no-tienen-fk-a-evento) · [Adquirir entradas (CU-06)](#adquirir-entradas-cu-06) · [Consultar entradas (CU-08)](#consultar-entradas-cu-08)
 - **[5. Pagos](#5-pagos)**: [Proveedor: Libélula](#proveedor-libélula) · [Adaptador de Libélula](#adaptador-de-libélula) · [El QR del proveedor llega como texto o como imagen](#el-qr-del-proveedor-llega-como-texto-o-como-imagen) · [Estados del pago: PENDIENTE, PAGADO, EXPIRADO, ERROR](#estados-del-pago-pendiente-pagado-expirado-error) · [El vencimiento de 10 minutos lo controla el sistema](#el-vencimiento-de-10-minutos-lo-controla-el-sistema) · [Pago tardío](#pago-tardío) · [Verificación del pago e idempotencia](#verificación-del-pago-e-idempotencia) · [Dos correos al confirmar la compra](#dos-correos-al-confirmar-la-compra) · [`codigo_qr` significa dos cosas](#codigo_qr-significa-dos-cosas) · [Realizar pago (CU-07)](#realizar-pago-cu-07) · [CU-13 devuelve solo entradas activas](#cu-13-devuelve-solo-entradas-activas) · [Gestionar devoluciones (CU-13)](#gestionar-devoluciones-cu-13)
 - **[6. Control de Acceso](#6-control-de-acceso)**: [`validarEntrada(codigoQR, evento)`](#validarentradacodigoqr-evento) · [Vigencia de una entrada](#vigencia-de-una-entrada) · [Varios accesos por entrada](#varios-accesos-por-entrada) · [Validar entrada (CU-15)](#validar-entrada-cu-15)
@@ -286,7 +286,43 @@ por correo e IP (→ Seguridad: «Inicio de sesión»).
 
 ## 1. Seguridad
 
-### `Usuario` es una sola clase con `rol` enumerado
+### `usuario` se separa en `cliente`, `personal` y `rol` (19/12/2026)
+
+Observación de la defensa del 02/12/2026: de `usuario` se pueden sacar otras
+tablas. Decidido con el usuario el 19/12/2026; **reemplaza la decisión «`Usuario`
+es una sola clase con `rol` enumerado»** (abajo, como historial) y la decisión 1
+de `CLAUDE.md`.
+
+| Tabla | Columnas | Qué guarda |
+|---|---|---|
+| `usuario` | `id_usuario`, `nombre`, `apellido`, `correo`, `contrasena`, `telefono`, `estado`, `fecha_registro` | Lo común a toda cuenta y el inicio de sesión. Pierde `rol` y `fecha_nacimiento` |
+| `cliente` | `id_usuario` (PK y FK a `usuario`), `fecha_nacimiento` (NOT NULL) | La cuenta de quien compra |
+| `personal` | `id_usuario` (PK y FK a `usuario`), `id_rol` (FK), `fecha_alta`, `id_usuario_alta` (FK a `usuario`, nulo solo para el Administrador inicial) | Un empleado: su rol, cuándo y quién lo dio de alta |
+| `rol` | `id_rol`, `codigo` (único), `nombre` | Los cuatro roles del personal, cargados al arrancar |
+
+- **Sin `@Inheritance`:** `Cliente` y `Personal` son entidades con
+  `@OneToOne` + `@MapsId` hacia `Usuario`. Comparten el `id_usuario`, que no
+  cambia nunca.
+- **Por qué ahora sí:** la tabla única existía porque cambiar la clase de un
+  usuario obligaba a recrear la fila. Desde «Roles del personal» (25/11/2026)
+  cliente y personal no se mezclan, y el cambio de rol es un `UPDATE` de
+  `personal.id_rol`.
+- **Los códigos no cambian:** `ADMINISTRADOR`, `ORGANIZADOR`, `CONTADOR` y
+  `PERSONAL` (Control de acceso) en `rol.codigo`. `CLIENTE` no es una fila de
+  `rol`: es el código de una cuenta que está en `cliente`. El JWT y la API siguen
+  mandando el mismo código, así que las otras bases, el gateway y los guards no
+  cambian.
+- **Los roles en tabla** terminan con el `enum(...)` de MySQL que
+  `ddl-auto=update` no ampliaba (→ «Roles del personal»).
+- **Una cuenta es cliente o personal, nunca las dos ni ninguna.** MySQL no puede
+  exigirlo con llaves; lo garantizan los únicos dos caminos de alta (registro de
+  cliente y alta de personal, cada uno en una transacción) y pruebas que lo
+  verifican.
+- **Base existente:** hay que crear `seguridad_db` de cero (sin migraciones). El
+  Administrador inicial, las cuentas de prueba y los datos de demostración se
+  vuelven a cargar con sus scripts.
+
+### `Usuario` es una sola clase con `rol` enumerado (reemplazada el 19/12/2026)
 
 `@Enumerated(EnumType.STRING)` sobre un campo `rol`, sin `@Inheritance` ni
 subclases Java.
@@ -681,10 +717,38 @@ no a una regla que el sistema imponga.
 Respalda la asociación `Administrador 1 — 0..* Evento`, que el modelo físico no
 tenía: registra quién creó cada evento.
 
-### `evento.fecha_original`
+### `evento` se separa en `lugar`, `categoria_evento` y `postergacion` (19/12/2026)
 
-Se completa al postergar por primera vez. `postergar()` sobrescribe `fecha`, y
-sin esta columna la fecha anterior se perdía.
+Observación de la defensa del 02/12/2026. Decidido con el usuario el 19/12/2026.
+
+| Tabla | Columnas | Qué resuelve |
+|---|---|---|
+| `lugar` | `id_lugar`, `nombre` (único), `direccion`, `capacidad` (nula o mayor que 0) | `evento.lugar` era texto libre: el mismo lugar quedaba escrito de varias formas y los reportes por lugar se partían |
+| `categoria_evento` | `id_categoria`, `nombre` (único) | El enunciado pide un sistema adaptable a distintos tipos de eventos y no había tipo. Filtra el catálogo |
+| `postergacion` | `id_postergacion`, `id_evento` (FK), `fecha_anterior`, `fecha_nueva`, `fecha_hora`, `id_usuario` | `fecha_original` guardaba solo la primera fecha: con dos postergaciones se perdía la intermedia |
+
+`evento` cambia `lugar` (texto) por `id_lugar` (FK), suma `id_categoria` (FK) y
+pierde `fecha_original`.
+
+- **Capacidad informativa:** se guarda y se muestra, pero no limita la venta ni
+  la suma de los tipos de entrada. No se agrega una regla de negocio.
+- **Categorías fijas:** Concierto, Teatro, Deporte, Conferencia, Feria y Otro, cargadas
+  al arrancar. No hay pantalla para administrarlas.
+- **Lugar al registrar o editar el evento:** se elige uno existente o se escribe
+  uno nuevo, que se crea en ese momento (mismo nombre sin distinguir mayúsculas
+  = mismo lugar). No hay pantalla aparte de lugares.
+- **Postergación:** CU-12 agrega una fila por cada postergación, en la misma
+  transacción que cambia la fecha. `id_usuario` es quien posterga, sin FK porque
+  vive en Seguridad.
+- **La API conserva `fechaOriginal`:** se calcula como la `fecha_anterior` de la
+  primera postergación, así que el catálogo y la ficha no cambian. La ficha del
+  evento suma el historial.
+- **Base existente:** hay que crear `eventos_db` de cero (sin migraciones).
+
+### `evento.fecha_original` (reemplazada el 19/12/2026)
+
+Se completaba al postergar por primera vez. `postergar()` sobrescribe `fecha`, y
+sin esta columna la fecha anterior se perdía. Ahora lo cubre `postergacion`.
 
 ### Imagen del evento (amplía el modelo)
 
