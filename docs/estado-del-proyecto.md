@@ -91,8 +91,8 @@ así que en la computadora del usuario:
    prueba por rol y los datos de demostración. Probado el 19/12 contra la base
    nueva: 69 cuentas (61 clientes y 8 del personal, ninguna en las dos tablas),
    12 eventos con lugar y categoría, 593 compras y una postergación.
-5. El documento ya tiene el Sprint 6. Falta probar los correos con el servidor
-   de correo local (`--profile correo`).
+5. Hecho el 19/12: bases nuevas con los datos de demostración, el documento con el
+   Sprint 6 y los correos probados (prueba de punta a punta con 42 comprobaciones).
 
 ## Defensa: 02/12/2026 (realizada)
 

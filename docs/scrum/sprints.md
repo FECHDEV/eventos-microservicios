@@ -196,4 +196,6 @@ Eventos y Venta con 414 pruebas, Seguridad con 267 y frontend con 938 (CI de los
 de CU-10 y CU-12, capturas, burndown y burnup) y con el diseño de datos de las 16 tablas, armado desde el
 esquema real de MySQL: 195 páginas.
 
-**Pendiente para la entrega del 21/12:** probar los correos con el servidor de correo local.
+**Correos (19/12):** la prueba de punta a punta, con el servidor de correo local, pasó sus 42 comprobaciones,
+con las tres de buzones (recuperación, detalle de compra y entradas, y reporte). En el Sarao local, con los
+datos de demostración sobre la base nueva, llegaron la recuperación y un reporte con PDF y Excel.
