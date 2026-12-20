@@ -194,7 +194,8 @@ Eventos y Venta con 414 pruebas, Seguridad con 267 y frontend con 938 (CI de los
 
 **Documento final:** actualizado el 19/12 con el Sprint 6 (RF-61 a RF-65, diagrama de clases, secuencias
 de CU-10 y CU-12, capturas, burndown y burnup) y con el diseño de datos de las 16 tablas, armado desde el
-esquema real de MySQL: 195 páginas.
+esquema real de MySQL. El 20/12 se revisaron los modelos de datos contra el `mysqldump` (faltaban
+`entrada.id_reserva` y tres columnas de `pago`) y se rehicieron los tres en el mismo formato: 194 páginas.
 
 **Correos (19/12):** la prueba de punta a punta, con el servidor de correo local, pasó sus 42 comprobaciones,
 con las tres de buzones (recuperación, detalle de compra y entradas, y reporte). En el Sarao local, con los

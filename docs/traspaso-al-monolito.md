@@ -83,7 +83,7 @@ El Administrador inicial queda en `personal`, con `id_usuario_alta` en NULL.
 | `evento` | Pierde el texto del lugar y `fecha_original`. Gana `id_lugar` (FK, not null) e `id_categoria` (FK, not null). |
 | `lugar` | `id_lugar`, `nombre` (varchar(200), **único**), `direccion` (varchar(200), opcional) y `capacidad` (int, opcional, mayor que 0 si se indica). |
 | `categoria_evento` | `id_categoria` y `nombre` (varchar(50), único). |
-| `postergacion` | `id_postergacion`, `id_evento` (FK), `fecha_anterior`, `fecha_nueva`, `fecha_hora` e `id_usuario` (quien postergó; aquí va como FK real a `usuario`). |
+| `postergacion` | `id_postergacion`, `id_evento` (FK), `fecha_anterior`, `fecha_nueva`, `fecha_hora` e `id_usuario` (quien postergó; aquí va como FK real a `personal` o a `usuario`, ver «Diagramas de la base de datos»). |
 
 En `Lugar` y `CategoriaEvento` va `@BatchSize(size = 50)`: así los eventos de una página cargan
 sus lugares y categorías en una sola consulta.
@@ -203,8 +203,11 @@ El usuario eligió este formato el 19/12/2026 para **todo** diagrama de la base 
   fila tiene la marca a la izquierda (`PK`, `FK`, `UQ`, o `PK FK` si la llave primaria también es
   foránea), el nombre de la columna (en negrita si es la PK) y el tipo de MySQL alineado a la derecha, en
   gris, con `?` si admite nulo (`VARCHAR(200) ?`).
-- **Un solo color, azul:** el encabezado celeste `#E3ECFA`, y el borde y las marcas `#4A6FA5`. El texto es
-  `#1F2933`, los tipos `#7B8794` y las líneas `#7B8794`. Sin colores por módulo ni leyenda de colores.
+- **Un color por base de datos**, en el encabezado, el borde y las marcas: azul `#E3ECFA` / `#4A6FA5`
+  (`seguridad_db`), verde `#E4F3E8` / `#3F8A57` (`eventos_db`) y naranja `#FBEEDC` / `#B7791F` (`pagos_db`),
+  con una leyenda arriba a la derecha. El texto es `#1F2933`, los tipos `#7B8794` y las líneas `#7B8794`.
+  El sistema en capas tiene una sola base, así que allá va todo en azul y sin leyenda. Sin colores por
+  módulo.
 - **Relaciones:** líneas en ángulo recto, con la multiplicidad en cada punta (`1`, `0..1`, `0..*`).
   Cuando hay dos relaciones entre las mismas tablas, cada línea lleva el nombre de su columna en cursiva,
   por ejemplo `id_usuario` e `id_usuario_alta` entre `usuario` y `personal`.
@@ -212,6 +215,21 @@ El usuario eligió este formato el 19/12/2026 para **todo** diagrama de la base 
   único · ? admite nulo».
 - **El modelo lógico** es el mismo diagrama sin los tipos, con la línea «PK clave primaria · FK clave
   foránea · UQ único».
+- **El modelo conceptual** usa la misma grilla y los mismos colores, con cuadros de solo el nombre de la
+  entidad (Usuario, Tipo de entrada, …) y el nombre de cada relación en cursiva sobre la línea («hace»,
+  «genera», «valida»), además de la multiplicidad.
+- **A dónde va cada línea de un usuario:** a la tabla que corresponde a quien hace la acción, no a
+  `usuario`. Las columnas de quien compra (`reserva`, `entrada`, `pago`) van a `cliente`, y las de quien
+  trabaja (`evento`, `postergacion`, `acceso`, `reporte`) van a `personal`. Comparten el mismo
+  `id_usuario`, así que es correcto, y muestra por qué se separó `usuario`. Solo `personal.id_usuario_alta`
+  va a `usuario`. En el sistema en capas conviene que la llave foránea real apunte también a `cliente` o a
+  `personal` (`@ManyToOne Cliente` / `Personal`): así la base impide, por ejemplo, una reserva de alguien
+  del personal. Si se deja apuntando a `usuario`, el diagrama tiene que mostrar `usuario`, porque se arma
+  desde el esquema real.
+- **Líneas punteadas:** acá marcan las referencias a otra base (un id sin llave foránea). En el sistema en
+  capas no hay ninguna: todas las líneas son continuas y se quita esa parte de la leyenda.
+- **Revisar columna por columna contra el `mysqldump`.** El primer diagrama de este repositorio omitía
+  `entrada.id_reserva` (y su línea `reserva` 1 – 0..* `entrada`) y tres columnas de `pago`.
 - **Sin `visita_pagina`:** el contador de visitas no se relaciona con las demás tablas, y el documento lo
   aclara en el texto.
 - Se arma desde el esquema real de la base (`mysqldump --no-data`), no desde las entidades.
@@ -227,7 +245,7 @@ Las multiplicidades de las tablas nuevas:
 | `lugar` – `evento` | 1 – 0..* |
 | `categoria_evento` – `evento` | 1 – 0..* |
 | `evento` – `postergacion` | 1 – 0..* |
-| `usuario` – `postergacion` | 1 – 0..* |
+| `personal` – `postergacion` | 1 – 0..* |
 
 En el sistema en capas, todas las relaciones son llaves foráneas reales, así que la marca `FK` es exacta
 en todas las columnas que apuntan a otra tabla.

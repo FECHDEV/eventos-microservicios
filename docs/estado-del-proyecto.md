@@ -11,8 +11,9 @@ tiene la carpeta local. Al 19/12/2026.
   fechas, está en `docs/scrum/sprints.md`.
 - **El despliegue:** probado en un VPS con `scripts/subir-al-vps.sh`, con una
   compra real, validación de entradas y envío de reportes por correo.
-- **La documentación final** (HU-23, Sprint 5): un Word y un PDF de 195
-  páginas, actualizados el 19/12 con el Sprint 6 (HU-26 y HU-27). **No está en este repositorio** (ver
+- **La documentación final** (HU-23, Sprint 5): un Word y un PDF de 194
+  páginas, actualizados el 19/12 con el Sprint 6 (HU-26 y HU-27) y el 20/12 con los modelos de datos
+  revisados. **No está en este repositorio** (ver
   abajo).
 
 ## Después de la predefensa (25/11/2026)
@@ -49,7 +50,7 @@ de la computadora del usuario. Sigue la guía Scrum de la materia:
 - **Parte I, perfil:** problema, objetivos, alcance, cuatro justificaciones
   (técnica, social, teórica y metodológica), herramientas.
 - **Parte II, desarrollo con Scrum:** Sprint 0 (product backlog, roles,
-  definición de hecho, herramientas) y Sprints 1 a 5. Cada sprint tiene
+  definición de hecho, herramientas) y Sprints 1 a 6. Cada sprint tiene
   objetivo, backlog, registro diario, scrumboards inicial, intermedio y final,
   diagramas (clases, secuencia, estados), capturas de pantalla, pruebas,
   burndown, revisión y retrospectiva.
@@ -69,8 +70,9 @@ Decisiones tomadas para el documento:
 - Plan de sprints: S1 30/10–05/11, S2 06/11–11/11, S3 12/11–18/11,
   S4 19/11–25/11, S5 26/11–02/12. El registro diario y los burndown usan el
   trabajo real del historial de git, sin registros inventados.
-- Puntos por sprint: S1 41, S2 32, S3 18, S4 29, S5 8.
-- Diagramas escritos en PlantUML; capturas tomadas de un entorno aparte con el
+- Puntos por sprint: S1 41, S2 32, S3 18, S4 29, S5 8, S6 10.
+- Diagramas escritos en PlantUML, salvo los tres modelos de datos, que salen de
+  `diagramas/artefactos/bd.py` y `bd_conceptual.py` en el formato de cuadros azules; capturas tomadas de un entorno aparte con el
   simulador de pago y cuentas ficticias.
 
 El documento se genera en Windows con `documentacion/generador-perfil/generar.sh`
