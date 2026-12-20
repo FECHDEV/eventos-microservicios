@@ -192,5 +192,8 @@ y `rol`»). La segunda reemplaza la decisión de la tabla única `usuario`.
 
 Eventos y Venta con 414 pruebas, Seguridad con 267 y frontend con 938 (CI de los PR, 19/12).
 
-**Pendiente para la entrega del 21/12:** actualizar el documento final (modelos de datos, diagrama de
-clases, diccionario de datos y los RF nuevos) y probar los correos en un VPS nuevo.
+**Documento final:** actualizado el 19/12 con el Sprint 6 (RF-61 a RF-65, diagrama de clases, secuencias
+de CU-10 y CU-12, capturas, burndown y burnup) y con el diseño de datos de las 16 tablas, armado desde el
+esquema real de MySQL: 195 páginas.
+
+**Pendiente para la entrega del 21/12:** probar los correos con el servidor de correo local.

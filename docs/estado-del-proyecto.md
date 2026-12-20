@@ -11,8 +11,8 @@ tiene la carpeta local. Al 19/12/2026.
   fechas, está en `docs/scrum/sprints.md`.
 - **El despliegue:** probado en un VPS con `scripts/subir-al-vps.sh`, con una
   compra real, validación de entradas y envío de reportes por correo.
-- **La documentación final** (HU-23, Sprint 5): un Word y un PDF de 178
-  páginas, actualizados el 26/11 con HU-24 y HU-25. Falta sumarle el Sprint 6. **No está en este repositorio** (ver
+- **La documentación final** (HU-23, Sprint 5): un Word y un PDF de 195
+  páginas, actualizados el 19/12 con el Sprint 6 (HU-26 y HU-27). **No está en este repositorio** (ver
   abajo).
 
 ## Después de la predefensa (25/11/2026)
@@ -36,8 +36,10 @@ tiene la carpeta local. Al 19/12/2026.
   `id_usuario`. Reemplaza la decisión de la tabla única.
 - Las dos están mergeadas en `main` (#25 y #26), con 6 tablas nuevas: el sistema pasa de 10 a 16. Detalle en
   `docs/decisiones.md` y en `docs/scrum/sprints.md` → Sprint 6.
-- **Falta:** actualizar el documento final con las tablas nuevas. Una base existente no sirve:
-  `seguridad_db` y `eventos_db` se crean de cero (pasos abajo).
+- El documento final ya las incluye (19/12): el Sprint 6 con los RF-61 a RF-65, el diagrama de clases,
+  dos de secuencia, capturas y gráficos, y el diseño de datos de los artefactos con las 16 tablas, armado
+  desde el esquema real de MySQL. Una base existente no sirve: `seguridad_db` y `eventos_db` se crean de
+  cero (pasos abajo).
 
 ## La documentación final
 
@@ -83,14 +85,14 @@ así que en la computadora del usuario:
 1. `git checkout main; git pull`.
 2. `docker compose --profile correo down` y borrar solo los volúmenes de MySQL y
    de imágenes (`docker volume ls`; por ejemplo
-   `docker volume rm eventos-microservicios_datos-mysql eventos-microservicios_imagenes-eventos`).
+   `docker volume rm eventosmicroservicios_datos-mysql eventosmicroservicios_imagenes-eventos`).
 3. `docker compose --profile correo up -d --build`.
 4. En Git Bash, `bash scripts/datos-de-demostracion.sh`: crea las cuentas de
    prueba por rol y los datos de demostración. Probado el 19/12 contra la base
    nueva: 69 cuentas (61 clientes y 8 del personal, ninguna en las dos tablas),
    12 eventos con lugar y categoría, 593 compras y una postergación.
-5. Falta sumar al documento el Sprint 6 (HU-26 y HU-27, con sus tablas,
-   diagramas y RF nuevos).
+5. El documento ya tiene el Sprint 6. Falta probar los correos con el servidor
+   de correo local (`--profile correo`).
 
 ## Defensa: 02/12/2026 (realizada)
 
