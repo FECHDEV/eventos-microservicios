@@ -189,3 +189,45 @@ capacidad tienen que llegar ya validados, con `@Size` y `@Min` en el request y c
   - un lugar escrito con otras mayúsculas o con espacios en los extremos reutiliza el que ya
     existe;
   - dos postergaciones dejan dos filas.
+
+---
+
+## Diagramas de la base de datos
+
+El usuario eligió este formato el 19/12/2026 para **todo** diagrama de la base de datos o de las tablas
+(modelo lógico, modelo físico o cualquier otro). Ejemplo: `docs/modelo-de-datos.svg` de este repositorio.
+
+- **Cuadros pequeños en una grilla casi cuadrada**, de unas 4 columnas, no todos hacia abajo. Las tablas
+  relacionadas van cerca.
+- **Cada tabla:** un encabezado con el nombre en negrita, centrado, y debajo una fila por columna. Cada
+  fila tiene la marca a la izquierda (`PK`, `FK`, `UQ`, o `PK FK` si la llave primaria también es
+  foránea), el nombre de la columna (en negrita si es la PK) y el tipo de MySQL alineado a la derecha, en
+  gris, con `?` si admite nulo (`VARCHAR(200) ?`).
+- **Un solo color, azul:** el encabezado celeste `#E3ECFA`, y el borde y las marcas `#4A6FA5`. El texto es
+  `#1F2933`, los tipos `#7B8794` y las líneas `#7B8794`. Sin colores por módulo ni leyenda de colores.
+- **Relaciones:** líneas en ángulo recto, con la multiplicidad en cada punta (`1`, `0..1`, `0..*`).
+  Cuando hay dos relaciones entre las mismas tablas, cada línea lleva el nombre de su columna en cursiva,
+  por ejemplo `id_usuario` e `id_usuario_alta` entre `usuario` y `personal`.
+- **Título** «Modelo de datos — Sarao» y una línea debajo: «PK clave primaria · FK clave foránea · UQ
+  único · ? admite nulo».
+- **El modelo lógico** es el mismo diagrama sin los tipos, con la línea «PK clave primaria · FK clave
+  foránea · UQ único».
+- **Sin `visita_pagina`:** el contador de visitas no se relaciona con las demás tablas, y el documento lo
+  aclara en el texto.
+- Se arma desde el esquema real de la base (`mysqldump --no-data`), no desde las entidades.
+
+Las multiplicidades de las tablas nuevas:
+
+| Relación | Multiplicidad |
+|---|---|
+| `usuario` – `cliente` | 1 – 0..1 |
+| `usuario` – `personal` (`id_usuario`) | 1 – 0..1 |
+| `usuario` – `personal` (`id_usuario_alta`, quien lo dio de alta) | 0..1 – 0..* |
+| `rol` – `personal` | 1 – 0..* |
+| `lugar` – `evento` | 1 – 0..* |
+| `categoria_evento` – `evento` | 1 – 0..* |
+| `evento` – `postergacion` | 1 – 0..* |
+| `usuario` – `postergacion` | 1 – 0..* |
+
+En el sistema en capas, todas las relaciones son llaves foráneas reales, así que la marca `FK` es exacta
+en todas las columnas que apuntan a otra tabla.
