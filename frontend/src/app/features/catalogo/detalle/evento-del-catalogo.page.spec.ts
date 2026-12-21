@@ -22,6 +22,10 @@ const JAZZ: EventoDelCatalogo = {
   horaInicio: '22:00:00',
   horaFin: '03:00:00',
   lugar: 'Teatro Municipal',
+  idLugar: 3,
+  direccionLugar: 'Calle Sucre 10',
+  capacidadLugar: 800,
+  lugarTieneImagen: false,
   idCategoria: 1,
   categoria: 'Concierto',
   restriccionEdad: 18,
@@ -74,6 +78,10 @@ class CatalogoFalso {
 
   urlDeImagen(idEvento: number): string {
     return `/api/catalogo/${idEvento}/imagen`;
+  }
+
+  urlDeImagenDelLugar(idLugar: number): string {
+    return `/api/catalogo/lugares/${idLugar}/imagen`;
   }
 }
 
@@ -147,6 +155,27 @@ describe('EventoDelCatalogoPage', () => {
     expect(texto()).toContain('Desde 18 años');
     expect(texto()).toContain('Hasta 4 entradas por cliente');
     expect(texto()).toContain('Venta abierta');
+  });
+
+  // CU-05 RF-25: el lugar con su dirección, su capacidad y su imagen
+  it('muestra los datos del lugar y su imagen pública', async () => {
+    await abrir('/catalogo/5', { ...JAZZ, lugarTieneImagen: true });
+
+    const lugar = pantalla().querySelector('.lugar-del-evento')!;
+    expect(lugar.textContent).toContain('Teatro Municipal');
+    expect(lugar.textContent).toContain('Calle Sucre 10');
+    expect(lugar.textContent).toContain('800 personas');
+    expect(lugar.querySelector('img')?.getAttribute('src')).toBe('/api/catalogo/lugares/3/imagen');
+  });
+
+  it('sin dirección, capacidad ni imagen, muestra solo el nombre del lugar', async () => {
+    await abrir('/catalogo/5', { ...JAZZ, direccionLugar: null, capacidadLugar: null, lugarTieneImagen: false });
+
+    const lugar = pantalla().querySelector('.lugar-del-evento')!;
+    expect(lugar.textContent).toContain('Teatro Municipal');
+    expect(lugar.textContent).not.toContain('Dirección');
+    expect(lugar.textContent).not.toContain('Capacidad');
+    expect(lugar.querySelector('img')).toBeNull();
   });
 
   // Cada línea de la descripción es un párrafo; las líneas vacías no dejan huecos

@@ -1,6 +1,5 @@
 package com.sarao.eventos.service;
 
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -11,17 +10,12 @@ import com.sarao.eventos.repository.LugarRepository;
 import lombok.RequiredArgsConstructor;
 
 // El lugar de un evento (CU-10 RF-31 a RF-35): se elige uno existente o se escribe uno nuevo, que se crea en ese
-// momento. No hay pantalla aparte de lugares
+// momento. El módulo Lugares (CU-16, GestionLugaresService) los administra
 @Service
 @RequiredArgsConstructor
 public class Lugares {
 
 	private final LugarRepository lugarRepository;
-
-	@Transactional(readOnly = true)
-	public List<Lugar> listar() {
-		return lugarRepository.findAllByOrderByNombreAsc();
-	}
 
 	// Dentro de la transacción del evento: si el evento no se guarda, el lugar nuevo tampoco. La dirección y la
 	// capacidad solo se usan si el lugar es nuevo: uno que ya existe conserva sus datos (RF-32)

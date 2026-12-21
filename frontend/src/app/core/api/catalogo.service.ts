@@ -36,6 +36,11 @@ export class CatalogoService {
 	urlDeImagen(idEvento: number): string {
 		return `/api/catalogo/${idEvento}/imagen`;
 	}
+
+	// La del lugar también es pública (CU-05 RF-25)
+	urlDeImagenDelLugar(idLugar: number): string {
+		return `/api/catalogo/lugares/${idLugar}/imagen`;
+	}
 }
 
 // Solo viaja lo que filtra, así la primera página sin filtros es /api/catalogo

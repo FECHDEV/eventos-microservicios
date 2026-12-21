@@ -300,4 +300,89 @@ describe('EventosService', () => {
       await expect(respuesta).resolves.toMatchObject({ estado: 'POSTERGADO', fechaOriginal: '2026-10-04' });
     });
   });
+
+  // CU-16 Gestionar lugares
+  describe('lugares', () => {
+    const TEATRO = {
+      idLugar: 3,
+      nombre: 'Teatro Municipal',
+      direccion: 'Calle Sucre 10',
+      capacidad: 800,
+      tieneImagen: false,
+      cantidadEventos: 2,
+    };
+    const DATOS_DEL_LUGAR = { nombre: 'Teatro Municipal', direccion: 'Calle Sucre 10', capacidad: 800 };
+
+    it('pide la ficha del lugar con sus eventos, y nada sin id', async () => {
+      const id = signal<number | null>(null);
+      const recurso = TestBed.runInInjectionContext(() => servicio.lugar(id));
+      TestBed.tick();
+      http.expectNone(() => true);
+
+      id.set(3);
+      TestBed.tick();
+      const ficha = { ...TEATRO, eventos: [JAZZ_EN_LA_LISTA] };
+      http.expectOne({ method: 'GET', url: '/api/eventos/lugares/3' }).flush(ficha);
+      await estable();
+
+      expect(recurso.value()).toEqual(ficha);
+    });
+
+    it('pide la imagen del lugar como Blob', async () => {
+      const recurso = TestBed.runInInjectionContext(() => servicio.imagenDeLugar(signal(3)));
+      TestBed.tick();
+
+      const peticion = http.expectOne({ method: 'GET', url: '/api/eventos/lugares/3/imagen' });
+      expect(peticion.request.responseType).toBe('blob');
+      peticion.flush(new Blob(['png'], { type: 'image/png' }));
+      await estable();
+
+      expect(recurso.value()).toBeInstanceOf(Blob);
+    });
+
+    it('crea, edita y borra un lugar', async () => {
+      const creado = servicio.crearLugar(DATOS_DEL_LUGAR);
+      const alta = http.expectOne({ method: 'POST', url: '/api/eventos/lugares' });
+      expect(alta.request.body).toEqual(DATOS_DEL_LUGAR);
+      alta.flush({ ...TEATRO, cantidadEventos: 0 }, { status: 201, statusText: 'Created' });
+      await expect(creado).resolves.toMatchObject({ idLugar: 3 });
+
+      const editado = servicio.editarLugar(3, DATOS_DEL_LUGAR);
+      const edicion = http.expectOne({ method: 'PUT', url: '/api/eventos/lugares/3' });
+      expect(edicion.request.body).toEqual(DATOS_DEL_LUGAR);
+      edicion.flush(TEATRO);
+      await expect(editado).resolves.toEqual(TEATRO);
+
+      const borrado = servicio.borrarLugar(3);
+      http.expectOne({ method: 'DELETE', url: '/api/eventos/lugares/3' }).flush(null, {
+        status: 204,
+        statusText: 'No Content',
+      });
+      await expect(borrado).resolves.toBeNull();
+    });
+
+    it('un lugar en uso falla con el ErrorApi del backend', async () => {
+      const problema: ErrorApi = { status: 409, detail: 'detalle', codigo: 'LUGAR_EN_USO' };
+      const borrado = servicio.borrarLugar(3);
+
+      http
+        .expectOne({ method: 'DELETE', url: '/api/eventos/lugares/3' })
+        .flush(problema, { status: 409, statusText: 'Conflict' });
+
+      await expect(borrado).rejects.toMatchObject({ codigo: 'LUGAR_EN_USO' });
+    });
+
+    it('sube y quita la imagen del lugar', async () => {
+      const archivo = new File(['png'], 'foto.png', { type: 'image/png' });
+      const subida = servicio.subirImagenDeLugar(3, archivo);
+      const peticion = http.expectOne({ method: 'POST', url: '/api/eventos/lugares/3/imagen' });
+      expect((peticion.request.body as FormData).get('imagen')).toBe(archivo);
+      peticion.flush({ ...TEATRO, tieneImagen: true });
+      await expect(subida).resolves.toMatchObject({ tieneImagen: true });
+
+      const quitada = servicio.quitarImagenDeLugar(3);
+      http.expectOne({ method: 'DELETE', url: '/api/eventos/lugares/3/imagen' }).flush(TEATRO);
+      await expect(quitada).resolves.toMatchObject({ tieneImagen: false });
+    });
+  });
 });

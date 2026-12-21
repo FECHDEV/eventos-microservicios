@@ -32,6 +32,10 @@ const PAGINA: Pagina<EventoDelCatalogoResumen> = {
 
 const JAZZ: EventoDelCatalogo = {
   ...JAZZ_EN_EL_CATALOGO,
+  idLugar: 3,
+  direccionLugar: 'Calle Sucre 10',
+  capacidadLugar: 800,
+  lugarTieneImagen: false,
   descripcion: 'Cuarteto',
   restriccionEdad: 18,
   limiteCompra: 4,

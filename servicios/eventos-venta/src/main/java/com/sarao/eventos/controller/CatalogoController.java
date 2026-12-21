@@ -19,6 +19,7 @@ import com.sarao.eventos.dto.EventoCatalogoResponse;
 import com.sarao.eventos.dto.EventoCatalogoResumenResponse;
 import com.sarao.eventos.dto.PaginaResponse;
 import com.sarao.eventos.service.CatalogoService;
+import com.sarao.eventos.service.GestionLugaresService;
 import com.sarao.eventos.service.ImagenEvento;
 import lombok.RequiredArgsConstructor;
 
@@ -31,6 +32,7 @@ public class CatalogoController {
 	private static final Duration CACHE_DE_IMAGEN = Duration.ofMinutes(5);
 
 	private final CatalogoService catalogoService;
+	private final GestionLugaresService gestionLugares;
 
 	@GetMapping
 	public PaginaResponse<EventoCatalogoResumenResponse> buscar(@RequestParam(required = false) String texto,
@@ -46,6 +48,14 @@ public class CatalogoController {
 	@GetMapping("/categorias")
 	public List<CategoriaResponse> categorias() {
 		return catalogoService.categorias().stream().map(CategoriaResponse::from).toList();
+	}
+
+	// CU-05 RF-25: la imagen del lugar, en el detalle del evento. Pública como la del evento
+	@GetMapping("/lugares/{idLugar}/imagen")
+	public ResponseEntity<byte[]> imagenDelLugar(@PathVariable Long idLugar) {
+		ImagenEvento imagen = gestionLugares.leerImagen(idLugar);
+		return ResponseEntity.ok().cacheControl(CacheControl.maxAge(CACHE_DE_IMAGEN).cachePublic())
+				.contentType(MediaType.parseMediaType(imagen.formato().tipoDeContenido())).body(imagen.contenido());
 	}
 
 	@GetMapping("/{idEvento}")

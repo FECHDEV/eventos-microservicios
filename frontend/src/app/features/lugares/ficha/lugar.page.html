@@ -1,0 +1,184 @@
+<a class="volver" routerLink="/lugares">← Lugares</a>
+
+@if (noEncontrado()) {
+  <h1>Lugar no encontrado</h1>
+  <p class="aviso-neutro">Este lugar no existe o ya se borró.</p>
+} @else if (errorDeCarga()) {
+  <div class="tarjeta-error">
+    <p class="aviso" role="alert">{{ errorDeCarga() }}</p>
+    <button type="button" class="secundario" (click)="recurso.reload()">Reintentar</button>
+  </div>
+} @else if (!esNuevo() && !lugar()) {
+  <p class="cargando" role="status">Cargando lugar…</p>
+} @else {
+  @if (esNuevo()) {
+    <h1>Nuevo lugar</h1>
+    <p class="ayuda">Después de crearlo le puedes subir una imagen.</p>
+  } @else {
+    <h1>{{ lugar()?.nombre }}</h1>
+  }
+
+  <!-- Siempre presentes: un lector de pantalla anuncia lo que aparece dentro,
+       pero no una región que se crea junto con su texto -->
+  <div class="avisos">
+    <div role="alert">
+      @if (aviso()) {
+        <p class="aviso">{{ aviso() }}</p>
+      }
+    </div>
+    <div role="status">
+      @if (datosAlDia() && !esNuevo()) {
+        <p class="aviso exito">Datos guardados.</p>
+      }
+    </div>
+  </div>
+
+  <form (submit)="guardar($event)" novalidate>
+    <div class="campo">
+      @let errorNombre = mensaje('nombre');
+      <label for="nombre">Nombre</label>
+      <input
+        id="nombre"
+        type="text"
+        autocomplete="off"
+        [formField]="formulario.nombre"
+        [attr.aria-invalid]="errorNombre ? 'true' : null"
+        [attr.aria-describedby]="errorNombre ? 'error-nombre' : null"
+      />
+      @if (errorNombre) {
+        <p class="error" id="error-nombre">{{ errorNombre }}</p>
+      }
+    </div>
+
+    <div class="campo">
+      @let errorDireccion = mensaje('direccion');
+      <label for="direccion">Dirección <span class="opcional">(opcional)</span></label>
+      <input
+        id="direccion"
+        type="text"
+        autocomplete="off"
+        [formField]="formulario.direccion"
+        [attr.aria-invalid]="errorDireccion ? 'true' : null"
+        [attr.aria-describedby]="errorDireccion ? 'error-direccion' : null"
+      />
+      @if (errorDireccion) {
+        <p class="error" id="error-direccion">{{ errorDireccion }}</p>
+      }
+    </div>
+
+    <div class="campo">
+      @let errorCapacidad = mensaje('capacidad');
+      <label for="capacidad">Capacidad <span class="opcional">(opcional)</span></label>
+      <input
+        id="capacidad"
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        [formField]="formulario.capacidad"
+        [attr.aria-invalid]="errorCapacidad ? 'true' : null"
+        [attr.aria-describedby]="errorCapacidad ? 'error-capacidad' : 'ayuda-capacidad'"
+      />
+      @if (errorCapacidad) {
+        <p class="error" id="error-capacidad">{{ errorCapacidad }}</p>
+      } @else {
+        <p class="ayuda" id="ayuda-capacidad">Informativa: no limita la venta de entradas.</p>
+      }
+    </div>
+
+    <div class="acciones">
+      @if (esNuevo()) {
+        <button type="button" class="secundario" [disabled]="guardando()" (click)="cancelar()">Cancelar</button>
+      }
+      <button type="submit" class="boton" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando…' : esNuevo() ? 'Crear lugar' : 'Guardar cambios' }}
+      </button>
+    </div>
+  </form>
+
+  @if (lugar(); as lugar) {
+    <section class="seccion-imagen" aria-labelledby="titulo-imagen">
+      <h2 id="titulo-imagen">Imagen</h2>
+      <app-imagen-de-lugar
+        class="vista-previa"
+        [idLugar]="lugar.idLugar"
+        [tieneImagen]="lugar.tieneImagen"
+        [descripcion]="'Imagen de ' + lugar.nombre"
+        [version]="versionDeImagen()"
+      />
+
+      <div class="avisos">
+        <div role="alert">
+          @if (avisoDeImagen()) {
+            <p class="aviso">{{ avisoDeImagen() }}</p>
+          }
+        </div>
+        <div role="status">
+          @if (exitoDeImagen()) {
+            <p class="aviso exito">{{ exitoDeImagen() }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="imagen">{{ lugar.tieneImagen ? 'Cambiar imagen' : 'Elegir imagen' }}</label>
+        <input
+          #selectorDeImagen
+          id="imagen"
+          name="imagen"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          aria-describedby="ayuda-imagen"
+          [disabled]="procesandoImagen()"
+          (change)="alElegirImagen(selectorDeImagen)"
+        />
+        <p class="ayuda" id="ayuda-imagen">JPG, PNG o WebP, hasta 2 MB.</p>
+      </div>
+
+      @if (lugar.tieneImagen) {
+        <button type="button" class="secundario" [disabled]="procesandoImagen()" (click)="quitarImagen()">
+          Quitar imagen
+        </button>
+      }
+    </section>
+
+    <section class="seccion-eventos" aria-labelledby="titulo-eventos">
+      <h2 id="titulo-eventos">
+        Eventos en este lugar <span class="numero cuenta">({{ cantidad(lugar.eventos.length) }})</span>
+      </h2>
+      @if (lugar.eventos.length === 0) {
+        <p class="vacio">Ningún evento usa este lugar.</p>
+      } @else {
+        <ul class="eventos">
+          @for (evento of lugar.eventos; track evento.idEvento) {
+            <li>
+              <a [routerLink]="['/eventos', evento.idEvento]">{{ evento.nombre }}</a>
+              <span class="numero">{{ fecha(evento.fecha) }}</span>
+              <span class="estado">{{ nombresDeEstado[evento.estado] }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="seccion-borrar" aria-labelledby="titulo-borrar">
+      <h2 id="titulo-borrar">Borrar lugar</h2>
+      <div role="alert">
+        @if (avisoDeBorrado()) {
+          <p class="aviso">{{ avisoDeBorrado() }}</p>
+        }
+      </div>
+      @if (lugar.eventos.length > 0) {
+        <p class="ayuda">
+          No se puede borrar mientras lo use algún evento. Primero cambia el lugar de esos eventos.
+        </p>
+      } @else {
+        <p class="ayuda">Ningún evento lo usa: se puede borrar.</p>
+        <button type="button" class="peligro" [disabled]="borrando()" (click)="borrar()">
+          {{ borrando() ? 'Borrando…' : 'Borrar lugar' }}
+        </button>
+      }
+    </section>
+  }
+}
+
+<app-dialogo-confirmacion />

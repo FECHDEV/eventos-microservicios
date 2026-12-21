@@ -49,6 +49,7 @@ export const ROLES_POR_AREA = {
 	misEntradas: ['CLIENTE'],
 	usuarios: ['ADMINISTRADOR'],
 	eventos: ['ADMINISTRADOR', 'ORGANIZADOR'],
+	lugares: ['ADMINISTRADOR', 'ORGANIZADOR'],
 	devoluciones: ['ADMINISTRADOR'],
 	reportes: ['ADMINISTRADOR', 'CONTADOR'],
 	validar: ['ADMINISTRADOR', 'PERSONAL'],

@@ -31,8 +31,13 @@ export interface TipoEntradaDelCatalogo {
 	disponible: boolean;
 }
 
-// El detalle de un evento (EventoCatalogoResponse)
+// El detalle de un evento (EventoCatalogoResponse), con los datos del lugar
+// (CU-05 RF-25)
 export interface EventoDelCatalogo extends EventoDelCatalogoResumen {
+	idLugar: number;
+	direccionLugar: string | null;
+	capacidadLugar: number | null;
+	lugarTieneImagen: boolean;
 	descripcion: string | null;
 	restriccionEdad: number | null;
 	limiteCompra: number | null;
