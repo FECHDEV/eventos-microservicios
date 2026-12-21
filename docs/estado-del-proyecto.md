@@ -11,7 +11,7 @@ tiene la carpeta local. Al 21/12/2026.
   fechas, está en `docs/scrum/sprints.md`.
 - **El despliegue:** probado en un VPS con `scripts/subir-al-vps.sh`, con una
   compra real, validación de entradas y envío de reportes por correo.
-- **La documentación final** (HU-23, Sprint 5): un Word y un PDF de 202
+- **La documentación final** (HU-23, Sprint 5): un Word y un PDF de 203
   páginas, actualizados el 19/12 con el Sprint 6 (HU-26 y HU-27), el 20/12 con los modelos de datos
   revisados y el 21/12 con HU-28 (CU-16, RF-66 a RF-70, diagramas, capturas y `lugar.imagen` en los
   modelos de datos). **No está en este repositorio** (ver
