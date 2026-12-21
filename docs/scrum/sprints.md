@@ -192,5 +192,19 @@ y `rol`»). La segunda reemplaza la decisión de la tabla única `usuario`.
 
 Eventos y Venta con 414 pruebas, Seguridad con 267 y frontend con 938 (CI de los PR, 19/12).
 
-**Pendiente para la entrega del 21/12:** actualizar el documento final (modelos de datos, diagrama de
-clases, diccionario de datos y los RF nuevos) y probar los correos en un VPS nuevo.
+**Documento final:** actualizado el 19/12 con el Sprint 6 (RF-61 a RF-65, diagrama de clases, secuencias
+de CU-10 y CU-12, capturas, burndown y burnup) y con el diseño de datos de las 16 tablas, armado desde el
+esquema real de MySQL. El 20/12 se revisaron los modelos de datos contra el `mysqldump` (faltaban
+`entrada.id_reserva` y tres columnas de `pago`) y se rehicieron los tres en el mismo formato: 194 páginas.
+
+**HU-28, módulo Lugares (21/12, 5 puntos, 15 en el sprint y 156 en el proyecto):** con `lugar` aparte, un
+lugar mal escrito no se podía corregir ni borrar. Se agregó CU-16 (lista con buscador y cantidad de
+eventos, ficha con imagen y eventos del lugar, alta, edición, y borrado solo sin eventos) y el detalle
+público del evento muestra la dirección, la capacidad y la imagen del lugar (CU-05 RF-25). `lugar` suma la
+columna `imagen`, que Hibernate agrega sin recrear la base. Eventos y Venta con 429 pruebas y frontend con
+970; probado además contra MySQL real (alta, duplicado, renombre visto desde el evento, borrado bloqueado
+y permitido, imagen pública y 403 para un cliente).
+
+**Correos (19/12):** la prueba de punta a punta, con el servidor de correo local, pasó sus 42 comprobaciones,
+con las tres de buzones (recuperación, detalle de compra y entradas, y reporte). En el Sarao local, con los
+datos de demostración sobre la base nueva, llegaron la recuperación y un reporte con PDF y Excel.

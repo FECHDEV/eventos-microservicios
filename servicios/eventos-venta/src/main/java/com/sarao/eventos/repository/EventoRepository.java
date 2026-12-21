@@ -70,4 +70,14 @@ public interface EventoRepository extends JpaRepository<Evento, Long> {
 
 	// CU-13 RF-2: los cancelados, del más reciente al más antiguo
 	List<Evento> findByEstadoOrderByFechaDescHoraInicioDesc(EstadoEvento estado);
+
+	// CU-16 RF-1: cuántos eventos usa cada lugar, en una sola consulta. Los lugares sin eventos no aparecen
+	@Query("select e.lugar.idLugar, count(e) from Evento e group by e.lugar.idLugar")
+	List<Object[]> contarPorLugar();
+
+	// CU-16 RF-7
+	long countByLugarIdLugar(Long idLugar);
+
+	// CU-16 RF-2: los eventos del lugar, del más reciente al más antiguo
+	List<Evento> findByLugarIdLugarOrderByFechaDescHoraInicioDesc(Long idLugar);
 }

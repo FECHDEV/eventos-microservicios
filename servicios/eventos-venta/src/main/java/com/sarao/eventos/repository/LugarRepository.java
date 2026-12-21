@@ -40,6 +40,16 @@ public interface LugarRepository extends JpaRepository<Lugar, Long> {
 	int insertarSiNoExiste(@Param("nombre") String nombre, @Param("direccion") String direccion,
 			@Param("capacidad") Integer capacidad);
 
-	// CU-10 RF-35
+	// CU-10 RF-35 y CU-16 RF-1
 	List<Lugar> findAllByOrderByNombreAsc();
+
+	// CU-16 RF-4: otro lugar, distinto del que se edita, con el mismo nombre sin distinguir mayúsculas. El índice
+	// único cubre la carrera entre dos altas a la vez
+	@Query("select count(l) > 0 from Lugar l where lower(l.nombre) = lower(:nombre) and l.idLugar <> :idLugar")
+	boolean existeOtroConNombre(@Param("nombre") String nombre, @Param("idLugar") Long idLugar);
+
+	// CU-16: editar, cambiar la imagen o borrar toman la fila con bloqueo, así dos cambios del mismo lugar se esperan.
+	// Un evento que se guarda con este lugar espera también: su llave foránea lee la fila con un bloqueo compartido
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	Optional<Lugar> findConBloqueoByIdLugar(Long idLugar);
 }

@@ -1,0 +1,78 @@
+<div class="encabezado">
+  <h1>Lugares</h1>
+  <a class="principal" routerLink="/lugares/nuevo">Nuevo lugar</a>
+</div>
+
+@if (lugares(); as lugares) {
+  @if (lugares.length === 0) {
+    <p class="vacio" role="status">
+      Todavía no hay lugares. Se crean acá o al escribir uno nuevo en el formulario de un evento.
+    </p>
+  } @else {
+    <form class="filtros" role="search" aria-label="Buscar lugares" (submit)="$event.preventDefault()">
+      <div class="campo">
+        <label for="buscar-lugar">Buscar</label>
+        <input
+          id="buscar-lugar"
+          type="search"
+          autocomplete="off"
+          placeholder="Nombre o dirección"
+          [value]="busqueda()"
+          (input)="busqueda.set($any($event.target).value)"
+        />
+      </div>
+    </form>
+
+    @if (visibles().length === 0) {
+      <p class="vacio" role="status">Ningún lugar coincide con «{{ busqueda().trim() }}».</p>
+    } @else {
+      <div class="contenedor-tabla">
+        <table>
+          <caption class="solo-lectores">Lugares registrados</caption>
+          <thead>
+            <tr>
+              <th scope="col"><span class="solo-lectores">Imagen</span></th>
+              <th scope="col">Lugar</th>
+              <th scope="col">Dirección</th>
+              <th scope="col" class="numero">Capacidad</th>
+              <th scope="col" class="numero">Eventos</th>
+              <th scope="col"><span class="solo-lectores">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (lugar of visibles(); track lugar.idLugar) {
+              <tr>
+                <td class="celda-miniatura">
+                  <app-imagen-de-lugar class="miniatura" [idLugar]="lugar.idLugar" [tieneImagen]="lugar.tieneImagen" />
+                </td>
+                <th scope="row" data-etiqueta="Lugar">
+                  <a [routerLink]="['/lugares', lugar.idLugar]">{{ lugar.nombre }}</a>
+                </th>
+                <td data-etiqueta="Dirección">{{ lugar.direccion ?? '—' }}</td>
+                <td data-etiqueta="Capacidad" class="numero">
+                  {{ lugar.capacidad === null ? '—' : cantidad(lugar.capacidad) }}
+                </td>
+                <td data-etiqueta="Eventos" class="numero">{{ cantidad(lugar.cantidadEventos) }}</td>
+                <td class="celda-accion">
+                  <a class="editar" [routerLink]="['/lugares', lugar.idLugar]" [attr.aria-label]="'Editar ' + lugar.nombre">
+                    Editar
+                  </a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="total numero" role="status">
+        {{ cantidad(visibles().length) }} {{ visibles().length === 1 ? 'lugar' : 'lugares' }}
+      </p>
+    }
+  }
+} @else if (errorDeCarga()) {
+  <div class="tarjeta-error">
+    <p class="aviso" role="alert">{{ errorDeCarga() }}</p>
+    <button type="button" class="secundario" (click)="recurso.reload()">Reintentar</button>
+  </div>
+} @else {
+  <p class="cargando" role="status">Cargando lugares…</p>
+}

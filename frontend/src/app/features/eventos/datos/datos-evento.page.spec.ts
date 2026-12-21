@@ -80,7 +80,14 @@ class EventosFalso {
   readonly recursoDeLugares = new RecursoFalso<Lugar[]>();
   lugares() {
     this.recursoDeLugares.value.set([
-      { idLugar: 3, nombre: 'Teatro Municipal', direccion: 'Calle Sucre 10', capacidad: 800 },
+      {
+        idLugar: 3,
+        nombre: 'Teatro Municipal',
+        direccion: 'Calle Sucre 10',
+        capacidad: 800,
+        tieneImagen: false,
+        cantidadEventos: 1,
+      },
     ]);
     return this.recursoDeLugares;
   }

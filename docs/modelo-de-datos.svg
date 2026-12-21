@@ -1,0 +1,364 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="1384" viewBox="0 0 1540 1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif">
+<rect width="1540" height="1384" fill="#FFFFFF"/>
+<text x="36" y="44" font-size="22" font-weight="700" fill="#1F2933">Modelo de datos — Sarao</text>
+<text x="36" y="68" font-size="13" fill="#52606D">MySQL 8, esquema generado por Hibernate. PK clave primaria · FK clave foránea · UQ único · ? admite nulo · línea punteada: id de otra base, sin llave foránea</text>
+<text x="1440" y="44" font-size="13" fill="#1F2933">pagos_db</text>
+<rect x="1418" y="32" width="14" height="14" rx="3" fill="#FBEEDC" stroke="#B7791F" stroke-width="1.6"/>
+<text x="1322" y="44" font-size="13" fill="#1F2933">eventos_db</text>
+<rect x="1300" y="32" width="14" height="14" rx="3" fill="#E4F3E8" stroke="#3F8A57" stroke-width="1.6"/>
+<text x="1190" y="44" font-size="13" fill="#1F2933">seguridad_db</text>
+<rect x="1168" y="32" width="14" height="14" rx="3" fill="#E3ECFA" stroke="#4A6FA5" stroke-width="1.6"/>
+<path d="M 304.0 170.0 L 428.0 170.0" fill="none" stroke="#7B8794" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M 820.0 155.0 L 696.0 155.0" fill="none" stroke="#7B8794" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M 500.0 485.0 L 500.0 299.0" fill="none" stroke="#7B8794" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M 620.0 485.0 L 620.0 299.0" fill="none" stroke="#7B8794" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M 428.0 525.0 L 304.0 525.0" fill="none" stroke="#7B8794" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M 1212.0 155.0 L 1088.0 155.0" fill="none" stroke="#7B8794" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<path d="M 1300.0 375.0 L 1300.0 485.0" fill="none" stroke="#7B8794" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<path d="M 880.0 485.0 L 880.0 185.0" fill="none" stroke="#7B8794" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<path d="M 1030.0 485.0 L 1030.0 310.0 L 1212.0 310.0" fill="none" stroke="#7B8794" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<path d="M 1088.0 530.0 L 1212.0 530.0" fill="none" stroke="#7B8794" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M 1480.0 585.0 L 1520.0 585.0 L 1520.0 80.0 L 1040.0 80.0 L 1040.0 110.0" fill="none" stroke="#7B8794" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<path d="M 1040.0 674.0 L 1040.0 729.0 L 1250.0 729.0 L 1250.0 784.0" fill="none" stroke="#7B8794" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M 1400.0 674.0 L 1400.0 784.0" fill="none" stroke="#7B8794" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M 950.0 784.0 L 950.0 674.0" fill="none" stroke="#7B8794" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M 870.0 784.0 L 870.0 709.0 L 665.0 709.0 L 665.0 598.0" fill="none" stroke="#7B8794" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<path d="M 562.0 784.0 L 562.0 598.0" fill="none" stroke="#7B8794" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<path d="M 304.0 834.0 L 356.0 834.0 L 356.0 560.0 L 428.0 560.0" fill="none" stroke="#7B8794" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<path d="M 110.0 1197.0 L 110.0 1117.0 L 392.0 1117.0 L 392.0 583.0 L 428.0 583.0" fill="none" stroke="#7B8794" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<path d="M 230.0 1197.0 L 230.0 1150.0 L 470.0 1150.0 L 470.0 1087.0" fill="none" stroke="#7B8794" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M 600.0 1087.0 L 600.0 1197.0" fill="none" stroke="#7B8794" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M 696.0 1054.0 L 900.0 1054.0 L 900.0 1197.0" fill="none" stroke="#7B8794" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M 1300.0 935.0 L 1300.0 984.0 L 696.0 984.0" fill="none" stroke="#7B8794" stroke-width="1.5" stroke-linejoin="round"/>
+<g><rect x="36" y="110" width="268" height="151" rx="6" fill="#FFFFFF" stroke="#4A6FA5" stroke-width="1.6"/>
+<path d="M 36 140 V 116 Q 36 110 42 110 H 298 Q 304 110 304 116 V 140 Z" fill="#E3ECFA" stroke="#4A6FA5" stroke-width="1.6"/>
+<text x="170.0" y="130" font-size="14" font-weight="700" text-anchor="middle" fill="#1F2933">recuperacion_contrasena</text>
+<text x="45" y="157.5" font-size="10" font-weight="700" fill="#4A6FA5">PK</text>
+<text x="82" y="157.5" font-size="12.5" font-weight="600" fill="#1F2933">id_recuperacion</text>
+<text x="295" y="157.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="82" y="176.5" font-size="12.5" font-weight="400" fill="#1F2933">fecha_creacion</text>
+<text x="295" y="176.5" font-size="11" text-anchor="end" fill="#7B8794">DATETIME</text>
+<text x="82" y="195.5" font-size="12.5" font-weight="400" fill="#1F2933">fecha_expiracion</text>
+<text x="295" y="195.5" font-size="11" text-anchor="end" fill="#7B8794">DATETIME</text>
+<text x="45" y="214.5" font-size="10" font-weight="700" fill="#4A6FA5">UQ</text>
+<text x="82" y="214.5" font-size="12.5" font-weight="400" fill="#1F2933">token</text>
+<text x="295" y="214.5" font-size="11" text-anchor="end" fill="#7B8794">VARCHAR(255)</text>
+<text x="82" y="233.5" font-size="12.5" font-weight="400" fill="#1F2933">usado</text>
+<text x="295" y="233.5" font-size="11" text-anchor="end" fill="#7B8794">BIT</text>
+<text x="45" y="252.5" font-size="10" font-weight="700" fill="#4A6FA5">FK</text>
+<text x="82" y="252.5" font-size="12.5" font-weight="400" fill="#1F2933">id_usuario</text>
+<text x="295" y="252.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+</g>
+<g><rect x="428" y="110" width="268" height="189" rx="6" fill="#FFFFFF" stroke="#4A6FA5" stroke-width="1.6"/>
+<path d="M 428 140 V 116 Q 428 110 434 110 H 690 Q 696 110 696 116 V 140 Z" fill="#E3ECFA" stroke="#4A6FA5" stroke-width="1.6"/>
+<text x="562.0" y="130" font-size="14" font-weight="700" text-anchor="middle" fill="#1F2933">usuario</text>
+<text x="437" y="157.5" font-size="10" font-weight="700" fill="#4A6FA5">PK</text>
+<text x="474" y="157.5" font-size="12.5" font-weight="600" fill="#1F2933">id_usuario</text>
+<text x="687" y="157.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="474" y="176.5" font-size="12.5" font-weight="400" fill="#1F2933">apellido</text>
+<text x="687" y="176.5" font-size="11" text-anchor="end" fill="#7B8794">VARCHAR(80)</text>
+<text x="474" y="195.5" font-size="12.5" font-weight="400" fill="#1F2933">contrasena</text>
+<text x="687" y="195.5" font-size="11" text-anchor="end" fill="#7B8794">VARCHAR(255)</text>
+<text x="437" y="214.5" font-size="10" font-weight="700" fill="#4A6FA5">UQ</text>
+<text x="474" y="214.5" font-size="12.5" font-weight="400" fill="#1F2933">correo</text>
+<text x="687" y="214.5" font-size="11" text-anchor="end" fill="#7B8794">VARCHAR(120)</text>
+<text x="474" y="233.5" font-size="12.5" font-weight="400" fill="#1F2933">estado</text>
+<text x="687" y="233.5" font-size="11" text-anchor="end" fill="#7B8794">ENUM</text>
+<text x="474" y="252.5" font-size="12.5" font-weight="400" fill="#1F2933">fecha_registro</text>
+<text x="687" y="252.5" font-size="11" text-anchor="end" fill="#7B8794">DATETIME</text>
+<text x="474" y="271.5" font-size="12.5" font-weight="400" fill="#1F2933">nombre</text>
+<text x="687" y="271.5" font-size="11" text-anchor="end" fill="#7B8794">VARCHAR(80)</text>
+<text x="474" y="290.5" font-size="12.5" font-weight="400" fill="#1F2933">telefono</text>
+<text x="687" y="290.5" font-size="11" text-anchor="end" fill="#7B8794">VARCHAR(20) ?</text>
+</g>
+<g><rect x="820" y="110" width="268" height="75" rx="6" fill="#FFFFFF" stroke="#4A6FA5" stroke-width="1.6"/>
+<path d="M 820 140 V 116 Q 820 110 826 110 H 1082 Q 1088 110 1088 116 V 140 Z" fill="#E3ECFA" stroke="#4A6FA5" stroke-width="1.6"/>
+<text x="954.0" y="130" font-size="14" font-weight="700" text-anchor="middle" fill="#1F2933">cliente</text>
+<text x="829" y="157.5" font-size="10" font-weight="700" fill="#4A6FA5">PK FK</text>
+<text x="866" y="157.5" font-size="12.5" font-weight="600" fill="#1F2933">id_usuario</text>
+<text x="1079" y="157.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="866" y="176.5" font-size="12.5" font-weight="400" fill="#1F2933">fecha_nacimiento</text>
+<text x="1079" y="176.5" font-size="11" text-anchor="end" fill="#7B8794">DATE</text>
+</g>
+<g><rect x="1212" y="110" width="268" height="265" rx="6" fill="#FFFFFF" stroke="#B7791F" stroke-width="1.6"/>
+<path d="M 1212 140 V 116 Q 1212 110 1218 110 H 1474 Q 1480 110 1480 116 V 140 Z" fill="#FBEEDC" stroke="#B7791F" stroke-width="1.6"/>
+<text x="1346.0" y="130" font-size="14" font-weight="700" text-anchor="middle" fill="#1F2933">pago</text>
+<text x="1221" y="157.5" font-size="10" font-weight="700" fill="#B7791F">PK</text>
+<text x="1258" y="157.5" font-size="12.5" font-weight="600" fill="#1F2933">id_pago</text>
+<text x="1471" y="157.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="1258" y="176.5" font-size="12.5" font-weight="400" fill="#1F2933">codigo_qr</text>
+<text x="1471" y="176.5" font-size="11" text-anchor="end" fill="#7B8794">VARCHAR(1000)</text>
+<text x="1258" y="195.5" font-size="12.5" font-weight="400" fill="#1F2933">confirmacion_pendiente</text>
+<text x="1471" y="195.5" font-size="11" text-anchor="end" fill="#7B8794">BIT</text>
+<text x="1258" y="214.5" font-size="12.5" font-weight="400" fill="#1F2933">estado</text>
+<text x="1471" y="214.5" font-size="11" text-anchor="end" fill="#7B8794">ENUM</text>
+<text x="1258" y="233.5" font-size="12.5" font-weight="400" fill="#1F2933">fecha_expiracion</text>
+<text x="1471" y="233.5" font-size="11" text-anchor="end" fill="#7B8794">DATETIME</text>
+<text x="1258" y="252.5" font-size="12.5" font-weight="400" fill="#1F2933">fecha_pago</text>
+<text x="1471" y="252.5" font-size="11" text-anchor="end" fill="#7B8794">DATETIME ?</text>
+<text x="1258" y="271.5" font-size="12.5" font-weight="400" fill="#1F2933">monto</text>
+<text x="1471" y="271.5" font-size="11" text-anchor="end" fill="#7B8794">DECIMAL(10,2)</text>
+<text x="1258" y="290.5" font-size="12.5" font-weight="400" fill="#1F2933">referencia_externa</text>
+<text x="1471" y="290.5" font-size="11" text-anchor="end" fill="#7B8794">VARCHAR(120) ?</text>
+<text x="1258" y="309.5" font-size="12.5" font-weight="400" fill="#1F2933">requiere_devolucion</text>
+<text x="1471" y="309.5" font-size="11" text-anchor="end" fill="#7B8794">BIT</text>
+<text x="1258" y="328.5" font-size="12.5" font-weight="400" fill="#1F2933">url_pasarela</text>
+<text x="1471" y="328.5" font-size="11" text-anchor="end" fill="#7B8794">VARCHAR(255) ?</text>
+<text x="1221" y="347.5" font-size="10" font-weight="700" fill="#B7791F">FK</text>
+<text x="1258" y="347.5" font-size="12.5" font-weight="400" fill="#1F2933">id_usuario</text>
+<text x="1471" y="347.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="1221" y="366.5" font-size="10" font-weight="700" fill="#B7791F">FK UQ</text>
+<text x="1258" y="366.5" font-size="12.5" font-weight="400" fill="#1F2933">id_reserva</text>
+<text x="1471" y="366.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+</g>
+<g><rect x="36" y="485" width="268" height="94" rx="6" fill="#FFFFFF" stroke="#4A6FA5" stroke-width="1.6"/>
+<path d="M 36 515 V 491 Q 36 485 42 485 H 298 Q 304 485 304 491 V 515 Z" fill="#E3ECFA" stroke="#4A6FA5" stroke-width="1.6"/>
+<text x="170.0" y="505" font-size="14" font-weight="700" text-anchor="middle" fill="#1F2933">rol</text>
+<text x="45" y="532.5" font-size="10" font-weight="700" fill="#4A6FA5">PK</text>
+<text x="82" y="532.5" font-size="12.5" font-weight="600" fill="#1F2933">id_rol</text>
+<text x="295" y="532.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="45" y="551.5" font-size="10" font-weight="700" fill="#4A6FA5">UQ</text>
+<text x="82" y="551.5" font-size="12.5" font-weight="400" fill="#1F2933">codigo</text>
+<text x="295" y="551.5" font-size="11" text-anchor="end" fill="#7B8794">VARCHAR(20)</text>
+<text x="82" y="570.5" font-size="12.5" font-weight="400" fill="#1F2933">nombre</text>
+<text x="295" y="570.5" font-size="11" text-anchor="end" fill="#7B8794">VARCHAR(60)</text>
+</g>
+<g><rect x="428" y="485" width="268" height="113" rx="6" fill="#FFFFFF" stroke="#4A6FA5" stroke-width="1.6"/>
+<path d="M 428 515 V 491 Q 428 485 434 485 H 690 Q 696 485 696 491 V 515 Z" fill="#E3ECFA" stroke="#4A6FA5" stroke-width="1.6"/>
+<text x="562.0" y="505" font-size="14" font-weight="700" text-anchor="middle" fill="#1F2933">personal</text>
+<text x="437" y="532.5" font-size="10" font-weight="700" fill="#4A6FA5">PK FK</text>
+<text x="474" y="532.5" font-size="12.5" font-weight="600" fill="#1F2933">id_usuario</text>
+<text x="687" y="532.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="474" y="551.5" font-size="12.5" font-weight="400" fill="#1F2933">fecha_alta</text>
+<text x="687" y="551.5" font-size="11" text-anchor="end" fill="#7B8794">DATETIME</text>
+<text x="437" y="570.5" font-size="10" font-weight="700" fill="#4A6FA5">FK</text>
+<text x="474" y="570.5" font-size="12.5" font-weight="400" fill="#1F2933">id_rol</text>
+<text x="687" y="570.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="437" y="589.5" font-size="10" font-weight="700" fill="#4A6FA5">FK</text>
+<text x="474" y="589.5" font-size="12.5" font-weight="400" fill="#1F2933">id_usuario_alta</text>
+<text x="687" y="589.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT ?</text>
+</g>
+<g><rect x="820" y="485" width="268" height="189" rx="6" fill="#FFFFFF" stroke="#3F8A57" stroke-width="1.6"/>
+<path d="M 820 515 V 491 Q 820 485 826 485 H 1082 Q 1088 485 1088 491 V 515 Z" fill="#E4F3E8" stroke="#3F8A57" stroke-width="1.6"/>
+<text x="954.0" y="505" font-size="14" font-weight="700" text-anchor="middle" fill="#1F2933">entrada</text>
+<text x="829" y="532.5" font-size="10" font-weight="700" fill="#3F8A57">PK</text>
+<text x="866" y="532.5" font-size="12.5" font-weight="600" fill="#1F2933">id_entrada</text>
+<text x="1079" y="532.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="829" y="551.5" font-size="10" font-weight="700" fill="#3F8A57">UQ</text>
+<text x="866" y="551.5" font-size="12.5" font-weight="400" fill="#1F2933">codigo_qr</text>
+<text x="1079" y="551.5" font-size="11" text-anchor="end" fill="#7B8794">VARCHAR(255)</text>
+<text x="866" y="570.5" font-size="12.5" font-weight="400" fill="#1F2933">estado</text>
+<text x="1079" y="570.5" font-size="11" text-anchor="end" fill="#7B8794">ENUM</text>
+<text x="866" y="589.5" font-size="12.5" font-weight="400" fill="#1F2933">fecha_emision</text>
+<text x="1079" y="589.5" font-size="11" text-anchor="end" fill="#7B8794">DATETIME</text>
+<text x="829" y="608.5" font-size="10" font-weight="700" fill="#3F8A57">FK</text>
+<text x="866" y="608.5" font-size="12.5" font-weight="400" fill="#1F2933">id_usuario</text>
+<text x="1079" y="608.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="829" y="627.5" font-size="10" font-weight="700" fill="#3F8A57">FK</text>
+<text x="866" y="627.5" font-size="12.5" font-weight="400" fill="#1F2933">id_pago</text>
+<text x="1079" y="627.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="829" y="646.5" font-size="10" font-weight="700" fill="#3F8A57">FK</text>
+<text x="866" y="646.5" font-size="12.5" font-weight="400" fill="#1F2933">id_reserva</text>
+<text x="1079" y="646.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="829" y="665.5" font-size="10" font-weight="700" fill="#3F8A57">FK</text>
+<text x="866" y="665.5" font-size="12.5" font-weight="400" fill="#1F2933">id_tipo_entrada</text>
+<text x="1079" y="665.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+</g>
+<g><rect x="1212" y="485" width="268" height="189" rx="6" fill="#FFFFFF" stroke="#3F8A57" stroke-width="1.6"/>
+<path d="M 1212 515 V 491 Q 1212 485 1218 485 H 1474 Q 1480 485 1480 491 V 515 Z" fill="#E4F3E8" stroke="#3F8A57" stroke-width="1.6"/>
+<text x="1346.0" y="505" font-size="14" font-weight="700" text-anchor="middle" fill="#1F2933">reserva</text>
+<text x="1221" y="532.5" font-size="10" font-weight="700" fill="#3F8A57">PK</text>
+<text x="1258" y="532.5" font-size="12.5" font-weight="600" fill="#1F2933">id_reserva</text>
+<text x="1471" y="532.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="1258" y="551.5" font-size="12.5" font-weight="400" fill="#1F2933">cantidad</text>
+<text x="1471" y="551.5" font-size="11" text-anchor="end" fill="#7B8794">INT</text>
+<text x="1258" y="570.5" font-size="12.5" font-weight="400" fill="#1F2933">estado</text>
+<text x="1471" y="570.5" font-size="11" text-anchor="end" fill="#7B8794">ENUM</text>
+<text x="1258" y="589.5" font-size="12.5" font-weight="400" fill="#1F2933">fecha_creacion</text>
+<text x="1471" y="589.5" font-size="11" text-anchor="end" fill="#7B8794">DATETIME</text>
+<text x="1258" y="608.5" font-size="12.5" font-weight="400" fill="#1F2933">fecha_expiracion</text>
+<text x="1471" y="608.5" font-size="11" text-anchor="end" fill="#7B8794">DATETIME</text>
+<text x="1258" y="627.5" font-size="12.5" font-weight="400" fill="#1F2933">precio_unitario</text>
+<text x="1471" y="627.5" font-size="11" text-anchor="end" fill="#7B8794">DECIMAL(10,2)</text>
+<text x="1221" y="646.5" font-size="10" font-weight="700" fill="#3F8A57">FK</text>
+<text x="1258" y="646.5" font-size="12.5" font-weight="400" fill="#1F2933">id_usuario</text>
+<text x="1471" y="646.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="1221" y="665.5" font-size="10" font-weight="700" fill="#3F8A57">FK</text>
+<text x="1258" y="665.5" font-size="12.5" font-weight="400" fill="#1F2933">id_tipo_entrada</text>
+<text x="1471" y="665.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+</g>
+<g><rect x="36" y="784" width="268" height="132" rx="6" fill="#FFFFFF" stroke="#3F8A57" stroke-width="1.6"/>
+<path d="M 36 814 V 790 Q 36 784 42 784 H 298 Q 304 784 304 790 V 814 Z" fill="#E4F3E8" stroke="#3F8A57" stroke-width="1.6"/>
+<text x="170.0" y="804" font-size="14" font-weight="700" text-anchor="middle" fill="#1F2933">reporte</text>
+<text x="45" y="831.5" font-size="10" font-weight="700" fill="#3F8A57">PK</text>
+<text x="82" y="831.5" font-size="12.5" font-weight="600" fill="#1F2933">id_reporte</text>
+<text x="295" y="831.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="82" y="850.5" font-size="12.5" font-weight="400" fill="#1F2933">criterios_filtro</text>
+<text x="295" y="850.5" font-size="11" text-anchor="end" fill="#7B8794">TEXT ?</text>
+<text x="82" y="869.5" font-size="12.5" font-weight="400" fill="#1F2933">fecha_generacion</text>
+<text x="295" y="869.5" font-size="11" text-anchor="end" fill="#7B8794">DATETIME</text>
+<text x="82" y="888.5" font-size="12.5" font-weight="400" fill="#1F2933">tipo</text>
+<text x="295" y="888.5" font-size="11" text-anchor="end" fill="#7B8794">ENUM</text>
+<text x="45" y="907.5" font-size="10" font-weight="700" fill="#3F8A57">FK</text>
+<text x="82" y="907.5" font-size="12.5" font-weight="400" fill="#1F2933">id_usuario</text>
+<text x="295" y="907.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+</g>
+<g><rect x="428" y="784" width="268" height="303" rx="6" fill="#FFFFFF" stroke="#3F8A57" stroke-width="1.6"/>
+<path d="M 428 814 V 790 Q 428 784 434 784 H 690 Q 696 784 696 790 V 814 Z" fill="#E4F3E8" stroke="#3F8A57" stroke-width="1.6"/>
+<text x="562.0" y="804" font-size="14" font-weight="700" text-anchor="middle" fill="#1F2933">evento</text>
+<text x="437" y="831.5" font-size="10" font-weight="700" fill="#3F8A57">PK</text>
+<text x="474" y="831.5" font-size="12.5" font-weight="600" fill="#1F2933">id_evento</text>
+<text x="687" y="831.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="474" y="850.5" font-size="12.5" font-weight="400" fill="#1F2933">descripcion</text>
+<text x="687" y="850.5" font-size="11" text-anchor="end" fill="#7B8794">TEXT ?</text>
+<text x="474" y="869.5" font-size="12.5" font-weight="400" fill="#1F2933">estado</text>
+<text x="687" y="869.5" font-size="11" text-anchor="end" fill="#7B8794">ENUM</text>
+<text x="474" y="888.5" font-size="12.5" font-weight="400" fill="#1F2933">fecha</text>
+<text x="687" y="888.5" font-size="11" text-anchor="end" fill="#7B8794">DATE</text>
+<text x="474" y="907.5" font-size="12.5" font-weight="400" fill="#1F2933">hora_fin</text>
+<text x="687" y="907.5" font-size="11" text-anchor="end" fill="#7B8794">TIME</text>
+<text x="474" y="926.5" font-size="12.5" font-weight="400" fill="#1F2933">hora_inicio</text>
+<text x="687" y="926.5" font-size="11" text-anchor="end" fill="#7B8794">TIME</text>
+<text x="474" y="945.5" font-size="12.5" font-weight="400" fill="#1F2933">imagen</text>
+<text x="687" y="945.5" font-size="11" text-anchor="end" fill="#7B8794">VARCHAR(100) ?</text>
+<text x="474" y="964.5" font-size="12.5" font-weight="400" fill="#1F2933">limite_compra</text>
+<text x="687" y="964.5" font-size="11" text-anchor="end" fill="#7B8794">INT ?</text>
+<text x="474" y="983.5" font-size="12.5" font-weight="400" fill="#1F2933">nombre</text>
+<text x="687" y="983.5" font-size="11" text-anchor="end" fill="#7B8794">VARCHAR(150)</text>
+<text x="474" y="1002.5" font-size="12.5" font-weight="400" fill="#1F2933">restriccion_edad</text>
+<text x="687" y="1002.5" font-size="11" text-anchor="end" fill="#7B8794">INT ?</text>
+<text x="474" y="1021.5" font-size="12.5" font-weight="400" fill="#1F2933">venta_abierta</text>
+<text x="687" y="1021.5" font-size="11" text-anchor="end" fill="#7B8794">BIT</text>
+<text x="437" y="1040.5" font-size="10" font-weight="700" fill="#3F8A57">FK</text>
+<text x="474" y="1040.5" font-size="12.5" font-weight="400" fill="#1F2933">id_usuario</text>
+<text x="687" y="1040.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="437" y="1059.5" font-size="10" font-weight="700" fill="#3F8A57">FK</text>
+<text x="474" y="1059.5" font-size="12.5" font-weight="400" fill="#1F2933">id_categoria</text>
+<text x="687" y="1059.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="437" y="1078.5" font-size="10" font-weight="700" fill="#3F8A57">FK</text>
+<text x="474" y="1078.5" font-size="12.5" font-weight="400" fill="#1F2933">id_lugar</text>
+<text x="687" y="1078.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+</g>
+<g><rect x="820" y="784" width="268" height="113" rx="6" fill="#FFFFFF" stroke="#3F8A57" stroke-width="1.6"/>
+<path d="M 820 814 V 790 Q 820 784 826 784 H 1082 Q 1088 784 1088 790 V 814 Z" fill="#E4F3E8" stroke="#3F8A57" stroke-width="1.6"/>
+<text x="954.0" y="804" font-size="14" font-weight="700" text-anchor="middle" fill="#1F2933">acceso</text>
+<text x="829" y="831.5" font-size="10" font-weight="700" fill="#3F8A57">PK</text>
+<text x="866" y="831.5" font-size="12.5" font-weight="600" fill="#1F2933">id_acceso</text>
+<text x="1079" y="831.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="866" y="850.5" font-size="12.5" font-weight="400" fill="#1F2933">fecha_hora</text>
+<text x="1079" y="850.5" font-size="11" text-anchor="end" fill="#7B8794">DATETIME</text>
+<text x="829" y="869.5" font-size="10" font-weight="700" fill="#3F8A57">FK</text>
+<text x="866" y="869.5" font-size="12.5" font-weight="400" fill="#1F2933">id_usuario</text>
+<text x="1079" y="869.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="829" y="888.5" font-size="10" font-weight="700" fill="#3F8A57">FK</text>
+<text x="866" y="888.5" font-size="12.5" font-weight="400" fill="#1F2933">id_entrada</text>
+<text x="1079" y="888.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+</g>
+<g><rect x="1212" y="784" width="268" height="151" rx="6" fill="#FFFFFF" stroke="#3F8A57" stroke-width="1.6"/>
+<path d="M 1212 814 V 790 Q 1212 784 1218 784 H 1474 Q 1480 784 1480 790 V 814 Z" fill="#E4F3E8" stroke="#3F8A57" stroke-width="1.6"/>
+<text x="1346.0" y="804" font-size="14" font-weight="700" text-anchor="middle" fill="#1F2933">tipo_entrada</text>
+<text x="1221" y="831.5" font-size="10" font-weight="700" fill="#3F8A57">PK</text>
+<text x="1258" y="831.5" font-size="12.5" font-weight="600" fill="#1F2933">id_tipo_entrada</text>
+<text x="1471" y="831.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="1258" y="850.5" font-size="12.5" font-weight="400" fill="#1F2933">cantidad_disponible</text>
+<text x="1471" y="850.5" font-size="11" text-anchor="end" fill="#7B8794">INT</text>
+<text x="1258" y="869.5" font-size="12.5" font-weight="400" fill="#1F2933">cantidad_total</text>
+<text x="1471" y="869.5" font-size="11" text-anchor="end" fill="#7B8794">INT</text>
+<text x="1258" y="888.5" font-size="12.5" font-weight="400" fill="#1F2933">nombre</text>
+<text x="1471" y="888.5" font-size="11" text-anchor="end" fill="#7B8794">VARCHAR(80)</text>
+<text x="1258" y="907.5" font-size="12.5" font-weight="400" fill="#1F2933">precio</text>
+<text x="1471" y="907.5" font-size="11" text-anchor="end" fill="#7B8794">DECIMAL(10,2)</text>
+<text x="1221" y="926.5" font-size="10" font-weight="700" fill="#3F8A57">FK</text>
+<text x="1258" y="926.5" font-size="12.5" font-weight="400" fill="#1F2933">id_evento</text>
+<text x="1471" y="926.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+</g>
+<g><rect x="36" y="1197" width="268" height="151" rx="6" fill="#FFFFFF" stroke="#3F8A57" stroke-width="1.6"/>
+<path d="M 36 1227 V 1203 Q 36 1197 42 1197 H 298 Q 304 1197 304 1203 V 1227 Z" fill="#E4F3E8" stroke="#3F8A57" stroke-width="1.6"/>
+<text x="170.0" y="1217" font-size="14" font-weight="700" text-anchor="middle" fill="#1F2933">postergacion</text>
+<text x="45" y="1244.5" font-size="10" font-weight="700" fill="#3F8A57">PK</text>
+<text x="82" y="1244.5" font-size="12.5" font-weight="600" fill="#1F2933">id_postergacion</text>
+<text x="295" y="1244.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="82" y="1263.5" font-size="12.5" font-weight="400" fill="#1F2933">fecha_anterior</text>
+<text x="295" y="1263.5" font-size="11" text-anchor="end" fill="#7B8794">DATE</text>
+<text x="82" y="1282.5" font-size="12.5" font-weight="400" fill="#1F2933">fecha_hora</text>
+<text x="295" y="1282.5" font-size="11" text-anchor="end" fill="#7B8794">DATETIME</text>
+<text x="82" y="1301.5" font-size="12.5" font-weight="400" fill="#1F2933">fecha_nueva</text>
+<text x="295" y="1301.5" font-size="11" text-anchor="end" fill="#7B8794">DATE</text>
+<text x="45" y="1320.5" font-size="10" font-weight="700" fill="#3F8A57">FK</text>
+<text x="82" y="1320.5" font-size="12.5" font-weight="400" fill="#1F2933">id_usuario</text>
+<text x="295" y="1320.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="45" y="1339.5" font-size="10" font-weight="700" fill="#3F8A57">FK</text>
+<text x="82" y="1339.5" font-size="12.5" font-weight="400" fill="#1F2933">id_evento</text>
+<text x="295" y="1339.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+</g>
+<g><rect x="428" y="1197" width="268" height="113" rx="6" fill="#FFFFFF" stroke="#3F8A57" stroke-width="1.6"/>
+<path d="M 428 1227 V 1203 Q 428 1197 434 1197 H 690 Q 696 1197 696 1203 V 1227 Z" fill="#E4F3E8" stroke="#3F8A57" stroke-width="1.6"/>
+<text x="562.0" y="1217" font-size="14" font-weight="700" text-anchor="middle" fill="#1F2933">lugar</text>
+<text x="437" y="1244.5" font-size="10" font-weight="700" fill="#3F8A57">PK</text>
+<text x="474" y="1244.5" font-size="12.5" font-weight="600" fill="#1F2933">id_lugar</text>
+<text x="687" y="1244.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="474" y="1263.5" font-size="12.5" font-weight="400" fill="#1F2933">capacidad</text>
+<text x="687" y="1263.5" font-size="11" text-anchor="end" fill="#7B8794">INT ?</text>
+<text x="474" y="1282.5" font-size="12.5" font-weight="400" fill="#1F2933">direccion</text>
+<text x="687" y="1282.5" font-size="11" text-anchor="end" fill="#7B8794">VARCHAR(200) ?</text>
+<text x="437" y="1301.5" font-size="10" font-weight="700" fill="#3F8A57">UQ</text>
+<text x="474" y="1301.5" font-size="12.5" font-weight="400" fill="#1F2933">nombre</text>
+<text x="687" y="1301.5" font-size="11" text-anchor="end" fill="#7B8794">VARCHAR(200)</text>
+</g>
+<g><rect x="820" y="1197" width="268" height="75" rx="6" fill="#FFFFFF" stroke="#3F8A57" stroke-width="1.6"/>
+<path d="M 820 1227 V 1203 Q 820 1197 826 1197 H 1082 Q 1088 1197 1088 1203 V 1227 Z" fill="#E4F3E8" stroke="#3F8A57" stroke-width="1.6"/>
+<text x="954.0" y="1217" font-size="14" font-weight="700" text-anchor="middle" fill="#1F2933">categoria_evento</text>
+<text x="829" y="1244.5" font-size="10" font-weight="700" fill="#3F8A57">PK</text>
+<text x="866" y="1244.5" font-size="12.5" font-weight="600" fill="#1F2933">id_categoria</text>
+<text x="1079" y="1244.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
+<text x="829" y="1263.5" font-size="10" font-weight="700" fill="#3F8A57">UQ</text>
+<text x="866" y="1263.5" font-size="12.5" font-weight="400" fill="#1F2933">nombre</text>
+<text x="1079" y="1263.5" font-size="11" text-anchor="end" fill="#7B8794">VARCHAR(50)</text>
+</g>
+<text x="316.0" y="165.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">0..*</text>
+<text x="416.0" y="165.0" font-size="12" font-weight="600" text-anchor="end" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">1</text>
+<text x="808.0" y="150.0" font-size="12" font-weight="600" text-anchor="end" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">0..1</text>
+<text x="708.0" y="150.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">1</text>
+<text x="505.0" y="473.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">0..1</text>
+<text x="505.0" y="320.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">1</text>
+<text x="495.0" y="396.0" font-size="10.5" font-style="italic" text-anchor="end" fill="#52606D" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">id_usuario</text>
+<text x="625.0" y="473.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">0..*</text>
+<text x="625.0" y="320.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">0..1</text>
+<text x="615.0" y="396.0" font-size="10.5" font-style="italic" text-anchor="end" fill="#52606D" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">id_usuario_alta</text>
+<text x="416.0" y="520.0" font-size="12" font-weight="600" text-anchor="end" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">0..*</text>
+<text x="316.0" y="520.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">1</text>
+<text x="1200.0" y="150.0" font-size="12" font-weight="600" text-anchor="end" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">0..*</text>
+<text x="1100.0" y="150.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">1</text>
+<text x="1305.0" y="396.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">0..1</text>
+<text x="1305.0" y="473.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">1</text>
+<text x="885.0" y="473.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">0..*</text>
+<text x="885.0" y="206.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">1</text>
+<text x="1035.0" y="473.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">0..*</text>
+<text x="1200.0" y="305.0" font-size="12" font-weight="600" text-anchor="end" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">1</text>
+<text x="1100.0" y="525.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">0..*</text>
+<text x="1200.0" y="525.0" font-size="12" font-weight="600" text-anchor="end" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">1</text>
+<text x="1492.0" y="580.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">0..*</text>
+<text x="1045.0" y="98.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">1</text>
+<text x="1045.0" y="695.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">0..*</text>
+<text x="1255.0" y="772.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">1</text>
+<text x="1405.0" y="695.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">0..*</text>
+<text x="1405.0" y="772.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">1</text>
+<text x="955.0" y="772.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">0..*</text>
+<text x="955.0" y="695.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">1</text>
+<text x="875.0" y="772.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">0..*</text>
+<text x="670.0" y="619.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">1</text>
+<text x="567.0" y="772.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">0..*</text>
+<text x="567.0" y="619.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">1</text>
+<text x="316.0" y="829.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">0..*</text>
+<text x="416.0" y="555.0" font-size="12" font-weight="600" text-anchor="end" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">1</text>
+<text x="115.0" y="1185.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">0..*</text>
+<text x="416.0" y="578.0" font-size="12" font-weight="600" text-anchor="end" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">1</text>
+<text x="235.0" y="1185.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">0..*</text>
+<text x="475.0" y="1108.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">1</text>
+<text x="605.0" y="1108.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">0..*</text>
+<text x="605.0" y="1185.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">1</text>
+<text x="708.0" y="1049.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">0..*</text>
+<text x="905.0" y="1185.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">1</text>
+<text x="1305.0" y="956.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">0..*</text>
+<text x="708.0" y="979.0" font-size="12" font-weight="600" text-anchor="start" fill="#323F4B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">1</text>
+</svg>

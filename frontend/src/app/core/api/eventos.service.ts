@@ -1,7 +1,16 @@
 import { HttpClient, httpResource, HttpResourceRef } from '@angular/common/http';
 import { inject, Injectable, Signal } from '@angular/core';
 
-import { DatosDeEvento, Evento, EventoActivado, EventoResumen, FiltrosDeEventos, Lugar } from '../modelos/evento';
+import {
+	DatosDeEvento,
+	DatosDeLugar,
+	Evento,
+	EventoActivado,
+	EventoResumen,
+	FiltrosDeEventos,
+	Lugar,
+	LugarDetalle,
+} from '../modelos/evento';
 import { Pagina } from '../modelos/pagina';
 import { DatosDeTipoEntrada, TipoEntrada } from '../modelos/tipo-entrada';
 import { escribir } from './escribir';
@@ -31,9 +40,25 @@ export class EventosService {
 		});
 	}
 
-	// Los lugares registrados, para el autocompletado del formulario (CU-10 RF-35)
+	// Los lugares registrados: para el autocompletado del formulario (CU-10 RF-35)
+	// y la lista del módulo Lugares (CU-16 RF-1)
 	lugares(): HttpResourceRef<Lugar[] | undefined> {
 		return httpResource<Lugar[]>(() => '/api/eventos/lugares');
+	}
+
+	// La ficha de un lugar con sus eventos (CU-16 RF-2)
+	lugar(idLugar: Signal<number | null>): HttpResourceRef<LugarDetalle | undefined> {
+		return httpResource<LugarDetalle>(() => {
+			const id = idLugar();
+			return id === null ? undefined : `/api/eventos/lugares/${id}`;
+		});
+	}
+
+	imagenDeLugar(idLugar: Signal<number | null>): HttpResourceRef<Blob | undefined> {
+		return httpResource.blob(() => {
+			const id = idLugar();
+			return id === null ? undefined : `/api/eventos/lugares/${id}/imagen`;
+		});
 	}
 
 	tipos(idEvento: Signal<number | null>): HttpResourceRef<TipoEntrada[] | undefined> {
@@ -71,6 +96,30 @@ export class EventosService {
 
 	quitarImagen(idEvento: number): Promise<Evento> {
 		return escribir(this.http.delete<Evento>(`/api/eventos/${idEvento}/imagen`));
+	}
+
+	// --- Los lugares (CU-16)
+
+	crearLugar(datos: DatosDeLugar): Promise<Lugar> {
+		return escribir(this.http.post<Lugar>('/api/eventos/lugares', datos));
+	}
+
+	editarLugar(idLugar: number, datos: DatosDeLugar): Promise<Lugar> {
+		return escribir(this.http.put<Lugar>(`/api/eventos/lugares/${idLugar}`, datos));
+	}
+
+	borrarLugar(idLugar: number): Promise<void> {
+		return escribir(this.http.delete<void>(`/api/eventos/lugares/${idLugar}`));
+	}
+
+	subirImagenDeLugar(idLugar: number, archivo: File): Promise<Lugar> {
+		const cuerpo = new FormData();
+		cuerpo.append('imagen', archivo);
+		return escribir(this.http.post<Lugar>(`/api/eventos/lugares/${idLugar}/imagen`, cuerpo));
+	}
+
+	quitarImagenDeLugar(idLugar: number): Promise<Lugar> {
+		return escribir(this.http.delete<Lugar>(`/api/eventos/lugares/${idLugar}/imagen`));
 	}
 
 	// --- Sus tipos de entrada (CU-11)

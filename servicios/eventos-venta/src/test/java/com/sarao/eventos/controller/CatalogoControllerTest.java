@@ -33,11 +33,13 @@ import com.sarao.eventos.config.SecurityConfig;
 import com.sarao.eventos.entity.CategoriaEvento;
 import com.sarao.eventos.entity.EstadoEvento;
 import com.sarao.eventos.entity.Evento;
+import com.sarao.eventos.entity.Lugar;
 import com.sarao.eventos.entity.TipoEntrada;
 import com.sarao.eventos.exception.CamposInvalidosException;
 import com.sarao.eventos.exception.CamposInvalidosException.CampoInvalido;
 import com.sarao.eventos.exception.EventoNoEncontradoException;
 import com.sarao.eventos.service.CatalogoService;
+import com.sarao.eventos.service.GestionLugaresService;
 import com.sarao.eventos.service.EventoDelCatalogo;
 import com.sarao.eventos.service.FormatoImagen;
 import com.sarao.eventos.service.ImagenEvento;
@@ -55,6 +57,9 @@ class CatalogoControllerTest {
 
 	@MockitoBean
 	private CatalogoService catalogoService;
+
+	@MockitoBean
+	private GestionLugaresService gestionLugares;
 
 	private Evento jazz;
 
@@ -204,6 +209,38 @@ class CatalogoControllerTest {
 		assertThat(resultado).bodyJson().doesNotHavePath("$.tiposEntrada[0].cantidadDisponible");
 		assertThat(resultado).bodyJson().doesNotHavePath("$.tiposEntrada[0].cantidadTotal");
 		assertThat(resultado).bodyJson().doesNotHavePath("$.estado");
+	}
+
+	// RF-25: el detalle trae los datos del lugar
+	@Test
+	void elDetalleTraeLosDatosDelLugar() {
+		Lugar coliseo = Lugar.nuevo("Coliseo R1", "Av. Busch", 5000);
+		ReflectionTestUtils.setField(coliseo, "idLugar", 7L);
+		coliseo.cambiarImagen("foto.png");
+		ReflectionTestUtils.setField(jazz, "lugar", coliseo);
+		given(catalogoService.obtener(5L)).willReturn(new EventoDelCatalogo(jazz, List.of()));
+
+		MvcTestResult resultado = mvc.get().uri(CATALOGO + "/5").exchange();
+
+		assertThat(resultado).hasStatus(HttpStatus.OK);
+		assertThat(resultado).bodyJson().extractingPath("$.lugar").isEqualTo("Coliseo R1");
+		assertThat(resultado).bodyJson().extractingPath("$.idLugar").isEqualTo(7);
+		assertThat(resultado).bodyJson().extractingPath("$.direccionLugar").isEqualTo("Av. Busch");
+		assertThat(resultado).bodyJson().extractingPath("$.capacidadLugar").isEqualTo(5000);
+		assertThat(resultado).bodyJson().extractingPath("$.lugarTieneImagen").isEqualTo(true);
+	}
+
+	// RF-25: la imagen del lugar es pública
+	@Test
+	void sirveLaImagenDelLugarSinSesion() throws Exception {
+		byte[] png = { (byte) 0x89, 'P', 'N', 'G' };
+		given(gestionLugares.leerImagen(7L)).willReturn(new ImagenEvento(png, FormatoImagen.PNG));
+
+		MvcTestResult resultado = mvc.get().uri(CATALOGO + "/lugares/7/imagen").exchange();
+
+		assertThat(resultado).hasStatus(HttpStatus.OK);
+		assertThat(resultado).hasContentType(MediaType.IMAGE_PNG);
+		assertThat(resultado.getResponse().getContentAsByteArray()).isEqualTo(png);
 	}
 
 	@Test
