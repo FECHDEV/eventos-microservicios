@@ -1,19 +1,20 @@
 # Estado del proyecto
 
 Resumen para responder preguntas sobre el proyecto desde una sesión que no
-tiene la carpeta local. Al 19/12/2026.
+tiene la carpeta local. Al 21/12/2026.
 
 ## Qué está terminado
 
-- **El sistema:** las 27 historias del `docs/scrum/product-backlog.md` están
-  Hechas: 151 puntos en 6 sprints (128 del plan, 13 de la predefensa y 10 de
-  la defensa: HU-26 y HU-27, 5 cada una). El resultado de cada sprint, con pruebas y
+- **El sistema:** las 28 historias del `docs/scrum/product-backlog.md` están
+  Hechas: 156 puntos en 6 sprints (128 del plan, 13 de la predefensa y 15 de
+  la defensa: HU-26, HU-27 y HU-28, 5 cada una). El resultado de cada sprint, con pruebas y
   fechas, está en `docs/scrum/sprints.md`.
 - **El despliegue:** probado en un VPS con `scripts/subir-al-vps.sh`, con una
   compra real, validación de entradas y envío de reportes por correo.
-- **La documentación final** (HU-23, Sprint 5): un Word y un PDF de 194
-  páginas, actualizados el 19/12 con el Sprint 6 (HU-26 y HU-27) y el 20/12 con los modelos de datos
-  revisados. **No está en este repositorio** (ver
+- **La documentación final** (HU-23, Sprint 5): un Word y un PDF de 202
+  páginas, actualizados el 19/12 con el Sprint 6 (HU-26 y HU-27), el 20/12 con los modelos de datos
+  revisados y el 21/12 con HU-28 (CU-16, RF-66 a RF-70, diagramas, capturas y `lugar.imagen` en los
+  modelos de datos). **No está en este repositorio** (ver
   abajo).
 
 ## Después de la predefensa (25/11/2026)

@@ -291,7 +291,7 @@
 <text x="82" y="1339.5" font-size="12.5" font-weight="400" fill="#1F2933">id_evento</text>
 <text x="295" y="1339.5" font-size="11" text-anchor="end" fill="#7B8794">BIGINT</text>
 </g>
-<g><rect x="428" y="1197" width="268" height="113" rx="6" fill="#FFFFFF" stroke="#3F8A57" stroke-width="1.6"/>
+<g><rect x="428" y="1197" width="268" height="132" rx="6" fill="#FFFFFF" stroke="#3F8A57" stroke-width="1.6"/>
 <path d="M 428 1227 V 1203 Q 428 1197 434 1197 H 690 Q 696 1197 696 1203 V 1227 Z" fill="#E4F3E8" stroke="#3F8A57" stroke-width="1.6"/>
 <text x="562.0" y="1217" font-size="14" font-weight="700" text-anchor="middle" fill="#1F2933">lugar</text>
 <text x="437" y="1244.5" font-size="10" font-weight="700" fill="#3F8A57">PK</text>
@@ -301,9 +301,11 @@
 <text x="687" y="1263.5" font-size="11" text-anchor="end" fill="#7B8794">INT ?</text>
 <text x="474" y="1282.5" font-size="12.5" font-weight="400" fill="#1F2933">direccion</text>
 <text x="687" y="1282.5" font-size="11" text-anchor="end" fill="#7B8794">VARCHAR(200) ?</text>
-<text x="437" y="1301.5" font-size="10" font-weight="700" fill="#3F8A57">UQ</text>
-<text x="474" y="1301.5" font-size="12.5" font-weight="400" fill="#1F2933">nombre</text>
-<text x="687" y="1301.5" font-size="11" text-anchor="end" fill="#7B8794">VARCHAR(200)</text>
+<text x="474" y="1301.5" font-size="12.5" font-weight="400" fill="#1F2933">imagen</text>
+<text x="687" y="1301.5" font-size="11" text-anchor="end" fill="#7B8794">VARCHAR(50) ?</text>
+<text x="437" y="1320.5" font-size="10" font-weight="700" fill="#3F8A57">UQ</text>
+<text x="474" y="1320.5" font-size="12.5" font-weight="400" fill="#1F2933">nombre</text>
+<text x="687" y="1320.5" font-size="11" text-anchor="end" fill="#7B8794">VARCHAR(200)</text>
 </g>
 <g><rect x="820" y="1197" width="268" height="75" rx="6" fill="#FFFFFF" stroke="#3F8A57" stroke-width="1.6"/>
 <path d="M 820 1227 V 1203 Q 820 1197 826 1197 H 1082 Q 1088 1197 1088 1203 V 1227 Z" fill="#E4F3E8" stroke="#3F8A57" stroke-width="1.6"/>

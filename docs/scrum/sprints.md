@@ -203,7 +203,10 @@ eventos, ficha con imagen y eventos del lugar, alta, edición, y borrado solo si
 público del evento muestra la dirección, la capacidad y la imagen del lugar (CU-05 RF-25). `lugar` suma la
 columna `imagen`, que Hibernate agrega sin recrear la base. Eventos y Venta con 429 pruebas y frontend con
 970; probado además contra MySQL real (alta, duplicado, renombre visto desde el evento, borrado bloqueado
-y permitido, imagen pública y 403 para un cliente).
+y permitido, imagen pública y 403 para un cliente). El mismo día se levantó en local sin recrear la base
+(Hibernate agregó `lugar.imagen`) y el documento final sumó HU-28 en el Sprint 6: CU-16, RF-66 a RF-70,
+diagrama de clases y de secuencia, tres capturas, 156 puntos y los modelos de datos con `lugar.imagen`
+(202 páginas).
 
 **Correos (19/12):** la prueba de punta a punta, con el servidor de correo local, pasó sus 42 comprobaciones,
 con las tres de buzones (recuperación, detalle de compra y entradas, y reporte). En el Sarao local, con los
