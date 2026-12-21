@@ -59,7 +59,7 @@ class GestionEventosServiceImagenTest {
 	void preparar() {
 		TransactionSynchronizationManager.initSynchronization();
 		servicio = new GestionEventosService(eventoRepository, categoriaRepository, lugares, almacenImagenes,
-				GestionEventosServiceTest.RELOJ);
+				new ImagenesSubidas(almacenImagenes), GestionEventosServiceTest.RELOJ);
 			evento = Evento.registrar(1L, "Noche de jazz", null, LocalDate.of(2026, 10, 4), LocalTime.of(22, 0),
 				LocalTime.of(3, 0), lugar("Teatro Municipal"), concierto(), null, null);
 		// Subir y quitar escriben: toman el evento con bloqueo. Leer la imagen no
@@ -150,8 +150,8 @@ class GestionEventosServiceImagenTest {
 	// RF-24: 2 MB justos entran, un byte más no
 	@Test
 	void rechazaMasDeDosMegabytes() {
-		byte[] justo = Arrays.copyOf(FormatoImagenTest.PNG, GestionEventosService.BYTES_MAXIMOS_IMAGEN);
-		byte[] pasado = Arrays.copyOf(FormatoImagenTest.PNG, GestionEventosService.BYTES_MAXIMOS_IMAGEN + 1);
+		byte[] justo = Arrays.copyOf(FormatoImagenTest.PNG, ImagenesSubidas.BYTES_MAXIMOS);
+		byte[] pasado = Arrays.copyOf(FormatoImagenTest.PNG, ImagenesSubidas.BYTES_MAXIMOS + 1);
 		given(almacenImagenes.guardar(justo, FormatoImagen.PNG)).willReturn("justa.png");
 
 		servicio.cambiarImagen(5L, justo);

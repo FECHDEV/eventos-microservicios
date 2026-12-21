@@ -71,7 +71,8 @@ class GestionEventosServiceTest {
 
 	@BeforeEach
 	void crearServicio() {
-		servicio = new GestionEventosService(eventoRepository, categoriaRepository, lugares, almacenImagenes, RELOJ);
+		servicio = new GestionEventosService(eventoRepository, categoriaRepository, lugares, almacenImagenes,
+				new ImagenesSubidas(almacenImagenes), RELOJ);
 		lenient().when(categoriaRepository.findById(1L)).thenReturn(Optional.of(CONCIERTO));
 		lenient().when(lugares.resolver(anyString(), any(), any()))
 				.thenAnswer(invocacion -> lugar(invocacion.getArgument(0)));

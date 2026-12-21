@@ -249,3 +249,33 @@ Las multiplicidades de las tablas nuevas:
 
 En el sistema en capas, todas las relaciones son llaves foráneas reales, así que la marca `FK` es exacta
 en todas las columnas que apuntan a otra tabla.
+
+---
+
+## HU-28: módulo Lugares (21/12/2026)
+
+Después de separar `lugar`, se agregó un caso de uso propio, **CU-16 «Gestionar lugares»**, para el
+Administrador y el Organizador. Criterios: `docs/criterios-aceptacion/CU-16.md`; decisión:
+`docs/decisiones.md` → «Módulo Lugares».
+
+- **`lugar` suma `imagen`** (varchar(50), puede ser nula): el nombre del archivo, con las mismas reglas
+  que la imagen del evento (JPG, PNG o WebP por su contenido, hasta 2 MB). Hibernate la agrega sin
+  recrear la base.
+- **Lista** (`GET /api/eventos/lugares`) ordenada por nombre, con `tieneImagen` y `cantidadEventos`
+  (una consulta `group by` para todos). El buscador filtra en la pantalla por nombre o dirección, sin
+  distinguir mayúsculas ni tildes.
+- **Ficha** (`GET /api/eventos/lugares/{id}`): datos, imagen y eventos del lugar, del más reciente al más
+  antiguo.
+- **Alta y edición** (`POST` y `PUT`): nombre obligatorio y único sin distinguir mayúsculas (409
+  `LUGAR_DUPLICADO`, también si salta el índice único), dirección hasta 200 y capacidad mayor que 0.
+  Editar toma la fila con bloqueo. Renombrar cambia el nombre en todos sus eventos.
+- **Borrado** (`DELETE`): solo si ningún evento lo usa (409 `LUGAR_EN_USO`, con `cantidadEventos`); la
+  llave foránea de `evento` cubre a uno que se guarde a la vez. Borra también la imagen, después de
+  confirmar la transacción.
+- **Imagen:** `POST`, `DELETE` y `GET /api/eventos/lugares/{id}/imagen`, y pública en
+  `/api/catalogo/lugares/{id}/imagen`. La validación y el borrado del archivo sobrante se comparten con
+  el evento (`ImagenesSubidas`).
+- **Detalle público del evento** (CU-05 RF-25): suma `idLugar`, `direccionLugar`, `capacidadLugar` y
+  `lugarTieneImagen`, y la pantalla muestra una sección «Lugar».
+- **Frontend:** rutas `/lugares`, `/lugares/nuevo` y `/lugares/:id`, acceso en el panel y páginas
+  `LUGARES`, `NUEVO_LUGAR` y `FICHA_DE_LUGAR` en el contador de visitas.

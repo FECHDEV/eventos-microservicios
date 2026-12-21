@@ -593,6 +593,47 @@ FA-03 Entrada ya utilizada (a partir del paso 4)
 
 ---
 
+## CU-16 — GESTIONAR LUGARES
+
+*Agregado el 21/12/2026 (HU-28, decisiones.md → Módulo Lugares). Criterios en
+`docs/criterios-aceptacion/CU-16.md`.*
+
+**Breve descripción:** El Administrador o el Organizador consulta los lugares donde se hacen los eventos, crea uno nuevo, edita sus datos o su imagen, y borra los que ningún evento usa.
+
+**Actor principal:** Administrador, Organizador de eventos
+**Actor secundario:** —
+
+**Precondiciones:**
+1. El actor se encuentra autenticado en el sistema.
+
+**Flujo principal:**
+1. El caso de uso empieza cuando el actor ingresa a la opción de lugares.
+2. El sistema muestra los lugares con su dirección, su capacidad y la cantidad de eventos que los usan.
+3. El actor elige un lugar.
+4. El sistema muestra sus datos, su imagen y los eventos que lo usan.
+5. El actor modifica el nombre, la dirección o la capacidad y confirma.
+6. El sistema valida que el nombre no sea el de otro lugar y guarda los cambios.
+
+**Postcondiciones:**
+1. Los datos del lugar quedan actualizados, también en los eventos que lo usan.
+
+**Flujos alternativos:**
+FA-01 Nuevo lugar (a partir del paso 3)
+3.1 El actor elige crear un lugar y escribe sus datos.
+3.2 El sistema valida que el nombre no exista y registra el lugar.
+FA-02 Nombre repetido (a partir del paso 6)
+6.1 El sistema indica que ya hay un lugar con ese nombre y no guarda los cambios.
+FA-03 Imagen (a partir del paso 4)
+4.1 El actor sube, cambia o quita la imagen del lugar.
+4.2 El sistema valida el formato y el tamaño y la guarda.
+FA-04 Borrar el lugar (a partir del paso 4)
+4.1 El actor elige borrar un lugar que ningún evento usa y lo confirma.
+4.2 El sistema borra el lugar y su imagen.
+FA-05 Lugar en uso (a partir del paso 4)
+4.1 El sistema no ofrece borrar un lugar que usa algún evento e indica por qué.
+
+---
+
 ## Requisitos funcionales y trazabilidad con los CU
 
 | RF | Nombre | CU | Actor responsable |

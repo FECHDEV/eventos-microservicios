@@ -22,6 +22,9 @@ export const PAGINAS_VISITADAS = [
 	'DEVOLUCIONES_DEL_EVENTO',
 	'REPORTES',
 	'VALIDACION',
+	'LUGARES',
+	'NUEVO_LUGAR',
+	'FICHA_DE_LUGAR',
 ] as const;
 
 export type PaginaVisitada = (typeof PAGINAS_VISITADAS)[number];

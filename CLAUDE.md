@@ -33,7 +33,7 @@ las decisiones técnicas anteriores del mismo archivo.
 | Servicio | Casos de uso | Base | Tablas |
 |---|---|---|---|
 | Seguridad | CU-01 a 04, CU-09 | `seguridad_db` | `usuario`, `cliente`, `personal`, `rol`, `recuperacion_contrasena` |
-| Eventos y Venta | CU-05, 06, 08, 10 a 15 | `eventos_db` | `evento`, `lugar`, `categoria_evento`, `postergacion`, `tipo_entrada`, `reserva`, `entrada`, `acceso`, `reporte`, `visita_pagina` |
+| Eventos y Venta | CU-05, 06, 08, 10 a 16 | `eventos_db` | `evento`, `lugar`, `categoria_evento`, `postergacion`, `tipo_entrada`, `reserva`, `entrada`, `acceso`, `reporte`, `visita_pagina` |
 | Pagos | CU-07 | `pagos_db` | `pago` |
 | Notificaciones | Correo (transversal) | Ninguna | Ninguna |
 | Gateway | Entrada única `/api` | Ninguna | Ninguna |

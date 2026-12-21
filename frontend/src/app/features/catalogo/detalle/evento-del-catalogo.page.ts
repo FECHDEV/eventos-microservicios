@@ -9,7 +9,7 @@ import { mensajeDeError } from '../../../core/api/mensajes-error';
 import { terminaAlDiaSiguiente } from '../../../core/modelos/evento';
 import { SesionService } from '../../../core/sesion/sesion.service';
 import { fechaCorta, horaCorta } from '../../../shared/formato/fechas';
-import { precio } from '../../../shared/formato/precios';
+import { cantidad, precio } from '../../../shared/formato/precios';
 import { idDeLaUrl } from '../../../shared/navegacion/id-de-la-url';
 
 // El detalle de un evento del catálogo (CU-05, pasos 5 y 6). Público, como la
@@ -59,9 +59,14 @@ export class EventoDelCatalogoPage {
 	protected readonly fecha = fechaCorta;
 	protected readonly hora = horaCorta;
 	protected readonly precio = precio;
+	protected readonly cantidad = cantidad;
 	protected readonly terminaAlDiaSiguiente = terminaAlDiaSiguiente;
 
 	protected urlDeImagen(idEvento: number): string {
 		return this.catalogo.urlDeImagen(idEvento);
+	}
+
+	protected urlDeImagenDelLugar(idLugar: number): string {
+		return this.catalogo.urlDeImagenDelLugar(idLugar);
 	}
 }

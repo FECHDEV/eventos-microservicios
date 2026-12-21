@@ -15,11 +15,31 @@ export const NOMBRES_DE_ESTADO_DE_EVENTO: Record<EstadoEvento, string> = {
 	CANCELADO: 'Cancelado',
 };
 
-// Un lugar registrado, para el autocompletado del formulario (CU-10 RF-35,
-// LugarResponse). La dirección y la capacidad son opcionales; la capacidad es
-// informativa
+// Un lugar registrado (LugarResponse): para el autocompletado del formulario
+// (CU-10 RF-35) y la lista del módulo Lugares (CU-16 RF-1). La dirección y la
+// capacidad son opcionales; la capacidad es informativa
 export interface Lugar {
 	idLugar: number;
+	nombre: string;
+	direccion: string | null;
+	capacidad: number | null;
+	tieneImagen: boolean;
+	cantidadEventos: number;
+}
+
+// La ficha de un lugar con los eventos que lo usan, del más reciente al más
+// antiguo (CU-16 RF-2, LugarDetalleResponse)
+export interface LugarDetalle {
+	idLugar: number;
+	nombre: string;
+	direccion: string | null;
+	capacidad: number | null;
+	tieneImagen: boolean;
+	eventos: EventoResumen[];
+}
+
+// Lo que se envía al crear o editar un lugar (CU-16 RF-3, LugarRequest)
+export interface DatosDeLugar {
 	nombre: string;
 	direccion: string | null;
 	capacidad: number | null;

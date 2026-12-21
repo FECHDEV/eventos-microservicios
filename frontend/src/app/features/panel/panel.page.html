@@ -26,6 +26,14 @@
       </a>
     </li>
   }
+  @if (puede('lugares')) {
+    <li>
+      <a class="acceso" routerLink="/lugares">
+        <span class="titulo">Lugares</span>
+        <span class="detalle">Dónde se hacen los eventos: dirección, capacidad e imagen.</span>
+      </a>
+    </li>
+  }
   @if (puede('devoluciones')) {
     <li>
       <a class="acceso" routerLink="/devoluciones">

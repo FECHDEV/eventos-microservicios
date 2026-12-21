@@ -157,6 +157,30 @@ export const routes: Routes = [
   },
   // CU-13: las devoluciones de los eventos cancelados son del Administrador
   {
+    path: 'lugares',
+    title: 'Lugares · Sarao',
+    canActivate: [rolGuard],
+    data: { rol: ROLES_POR_AREA.lugares, pagina: 'LUGARES' },
+    loadComponent: () => import('./features/lugares/lista/lugares.page').then((m) => m.LugaresPage),
+  },
+  // Antes que la ficha: «nuevo» no es un id
+  {
+    path: 'lugares/nuevo',
+    title: 'Nuevo lugar · Sarao',
+    canActivate: [rolGuard],
+    canDeactivate: [cambiosSinGuardarGuard],
+    data: { rol: ROLES_POR_AREA.lugares, pagina: 'NUEVO_LUGAR' },
+    loadComponent: () => import('./features/lugares/ficha/lugar.page').then((m) => m.LugarPage),
+  },
+  {
+    path: 'lugares/:id',
+    title: 'Lugar · Sarao',
+    canActivate: [rolGuard],
+    canDeactivate: [cambiosSinGuardarGuard],
+    data: { rol: ROLES_POR_AREA.lugares, pagina: 'FICHA_DE_LUGAR' },
+    loadComponent: () => import('./features/lugares/ficha/lugar.page').then((m) => m.LugarPage),
+  },
+  {
     path: 'devoluciones',
     title: 'Devoluciones · Sarao',
     canActivate: [rolGuard],

@@ -10,8 +10,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import com.sarao.eventos.dto.EventoRequest;
 import com.sarao.eventos.entity.CategoriaEvento;
@@ -23,8 +21,6 @@ import com.sarao.eventos.exception.CamposInvalidosException.CampoInvalido;
 import com.sarao.eventos.exception.EventoCanceladoException;
 import com.sarao.eventos.exception.EventoNoEncontradoException;
 import com.sarao.eventos.exception.FechaNoModificableException;
-import com.sarao.eventos.exception.ImagenDemasiadoGrandeException;
-import com.sarao.eventos.exception.ImagenInvalidaException;
 import com.sarao.eventos.exception.ImagenNoEncontradaException;
 import com.sarao.eventos.repository.CategoriaEventoRepository;
 import com.sarao.eventos.repository.EventoRepository;
@@ -38,14 +34,12 @@ public class GestionEventosService {
 	private static final int TAMANO_POR_DEFECTO = 20;
 	private static final int TAMANO_MAXIMO = 100;
 	private static final Sort ORDEN = Sort.by(Sort.Direction.ASC, "fecha", "horaInicio", "idEvento");
-	// decisiones.md → Imagen del evento. El límite de multipart (application.properties) es el mismo: esta comprobación
-	// cubre al servicio aunque alguien cambie esa propiedad
-	static final int BYTES_MAXIMOS_IMAGEN = 2 * 1024 * 1024;
 
 	private final EventoRepository eventoRepository;
 	private final CategoriaEventoRepository categoriaRepository;
 	private final Lugares lugares;
 	private final AlmacenImagenes almacenImagenes;
+	private final ImagenesSubidas imagenesSubidas;
 	private final Clock clock;
 
 	@Transactional(readOnly = true)
@@ -92,13 +86,9 @@ public class GestionEventosService {
 	@Transactional
 	public Evento cambiarImagen(Long idEvento, byte[] contenido) {
 		Evento evento = buscarEditable(eventoRepository, idEvento);
-		if (contenido.length > BYTES_MAXIMOS_IMAGEN) {
-			throw new ImagenDemasiadoGrandeException();
-		}
-		FormatoImagen formato = FormatoImagen.detectar(contenido).orElseThrow(ImagenInvalidaException::new);
-		String nueva = almacenImagenes.guardar(contenido, formato);
+		String nueva = imagenesSubidas.guardar(contenido);
 		String anterior = evento.cambiarImagen(nueva);
-		borrarAlTerminar(anterior, nueva);
+		imagenesSubidas.borrarAlTerminar(anterior, nueva);
 		return evento;
 	}
 
@@ -106,7 +96,7 @@ public class GestionEventosService {
 	public Evento quitarImagen(Long idEvento) {
 		Evento evento = buscarEditable(eventoRepository, idEvento);
 		String anterior = evento.quitarImagen();
-		borrarAlTerminar(anterior, null);
+		imagenesSubidas.borrarAlTerminar(anterior, null);
 		return evento;
 	}
 
@@ -135,25 +125,6 @@ public class GestionEventosService {
 			throw new EventoCanceladoException();
 		}
 		return evento;
-	}
-
-	// El archivo sobrante depende de cómo termina la transacción: si se confirma, sobra el que el evento dejó de usar;
-	// si se revierte, el evento sigue con el anterior y sobra el recién guardado. Borrar antes de saberlo, o con un final
-	// desconocido, podría dejar al evento apuntando a un archivo que ya no existe
-	private void borrarAlTerminar(String siSeConfirma, String siSeRevierte) {
-		TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-			@Override
-			public void afterCompletion(int estado) {
-				String sobrante = switch (estado) {
-					case STATUS_COMMITTED -> siSeConfirma;
-					case STATUS_ROLLED_BACK -> siSeRevierte;
-					default -> null;
-				};
-				if (sobrante != null) {
-					almacenImagenes.borrar(sobrante);
-				}
-			}
-		});
 	}
 
 	private Evento buscar(Long idEvento) {
