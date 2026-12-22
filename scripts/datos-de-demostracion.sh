@@ -53,7 +53,8 @@ restaurar() {
 trap restaurar EXIT
 
 echo "== Pagos y correo en simulador mientras se carga"
-EVENTOS_PAGO_PROVEEDOR=simulador EVENTOS_CORREO_PROVEEDOR=simulador "${C[@]}" up -d --wait pagos notificaciones >/dev/null 2>&1
+# Sin la clave del QR de prueba: son cientos de compras y ese entorno acepta 60 por minuto
+EVENTOS_PAGO_PAGOSYA_CLAVE= EVENTOS_PAGO_PROVEEDOR=simulador EVENTOS_CORREO_PROVEEDOR=simulador "${C[@]}" up -d --wait pagos notificaciones >/dev/null 2>&1
 
 echo "== Cuentas de prueba"
 bash scripts/cuentas-de-prueba.sh

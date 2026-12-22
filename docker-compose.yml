@@ -118,6 +118,8 @@ services:
       # Solo con libelula: sin appkey ni correo Pagos no arranca
       EVENTOS_PAGO_LIBELULA_APPKEY: ${EVENTOS_PAGO_LIBELULA_APPKEY:-}
       EVENTOS_PAGO_LIBELULA_EMAIL: ${EVENTOS_PAGO_LIBELULA_EMAIL:-}
+      # Solo con simulador, opcional: el QR lo da un entorno de prueba (decisiones.md -> QR de prueba en el simulador)
+      EVENTOS_PAGO_PAGOSYA_CLAVE: ${EVENTOS_PAGO_PAGOSYA_CLAVE:-}
       # El aviso de pago y la vuelta del Cliente a su reserva
       EVENTOS_SITIO_URL: ${EVENTOS_SITIO_URL:-http://localhost:${SARAO_PUERTO:-80}}
     healthcheck:

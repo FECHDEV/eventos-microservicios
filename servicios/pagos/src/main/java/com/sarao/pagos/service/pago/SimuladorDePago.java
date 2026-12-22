@@ -21,9 +21,11 @@ public class SimuladorDePago implements IPago {
 
 	private final Map<String, ResultadoDelCobro> cobros = new ConcurrentHashMap<>();
 	private final Clock clock;
+	private final QrDePrueba qrDePrueba;
 
-	public SimuladorDePago(Clock clock) {
+	SimuladorDePago(Clock clock, QrDePrueba qrDePrueba) {
 		this.clock = clock;
+		this.qrDePrueba = qrDePrueba;
 		// Con el simulador, cualquier Cliente puede marcar su pago como hecho: nunca en un servidor público
 		log.warn("Pagos usa el simulador: los pagos no son reales. En producción, EVENTOS_PAGO_PROVEEDOR va con el proveedor real");
 	}
@@ -34,7 +36,9 @@ public class SimuladorDePago implements IPago {
 		cobros.put(referencia, ResultadoDelCobro.pendiente());
 		log.info("[Pago simulado] Cobro {} por Bs {} de la reserva {}: {}", referencia, monto.toPlainString(), idReserva,
 				concepto);
-		return new CobroGenerado(referencia, "SIMULADOR|" + referencia + "|" + monto.toPlainString(), null);
+		String codigoQr = qrDePrueba.pedir(referencia, monto)
+				.orElseGet(() -> "SIMULADOR|" + referencia + "|" + monto.toPlainString());
+		return new CobroGenerado(referencia, codigoQr, null);
 	}
 
 	@Override
