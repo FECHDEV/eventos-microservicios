@@ -8,6 +8,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
@@ -16,7 +17,16 @@ class SimuladorDePagoTest {
 
 	private static final ZoneId LA_PAZ = ZoneId.of("America/La_Paz");
 	private final Clock reloj = Clock.fixed(Instant.parse("2026-11-02T23:00:00Z"), LA_PAZ);
-	private final SimuladorDePago simulador = new SimuladorDePago(reloj);
+	private final SimuladorDePago simulador = new SimuladorDePago(reloj, conQr(Optional.empty()));
+
+	private static QrDePrueba conQr(Optional<String> qr) {
+		return new QrDePrueba("", "", "") {
+			@Override
+			Optional<String> pedir(String referencia, BigDecimal monto) {
+				return qr;
+			}
+		};
+	}
 
 	@Test
 	void generaCobrosDistintosYPendientes() {
@@ -27,6 +37,19 @@ class SimuladorDePagoTest {
 		assertThat(uno.codigoQr()).isEqualTo("SIMULADOR|" + uno.referencia() + "|100.00");
 		assertThat(uno.urlPasarela()).isNull();
 		assertThat(simulador.consultar(uno.referencia()).estado()).isEqualTo(EstadoDelCobro.PENDIENTE);
+	}
+
+	// El QR viene del entorno de prueba, y el pago lo sigue resolviendo el simulador
+	@Test
+	void conQrDePruebaElResultadoLoDaElSimulador() {
+		SimuladorDePago conQrDePrueba = new SimuladorDePago(reloj, conQr(Optional.of("PRUEBA:1")));
+
+		CobroGenerado cobro = conQrDePrueba.generarCobro(40L, new BigDecimal("100.00"), "2 × General");
+		assertThat(cobro.codigoQr()).isEqualTo("PRUEBA:1");
+		assertThat(conQrDePrueba.consultar(cobro.referencia()).estado()).isEqualTo(EstadoDelCobro.PENDIENTE);
+
+		conQrDePrueba.forzar(cobro.referencia(), EstadoDelCobro.PAGADO);
+		assertThat(conQrDePrueba.consultar(cobro.referencia()).estado()).isEqualTo(EstadoDelCobro.PAGADO);
 	}
 
 	@Test

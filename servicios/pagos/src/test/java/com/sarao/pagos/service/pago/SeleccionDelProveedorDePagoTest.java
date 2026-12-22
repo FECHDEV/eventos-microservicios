@@ -13,7 +13,7 @@ import com.sarao.pagos.config.LibelulaProperties;
 class SeleccionDelProveedorDePagoTest {
 
 	private final ApplicationContextRunner contexto = new ApplicationContextRunner()
-			.withUserConfiguration(ClockConfig.class, SimuladorDePago.class, LibelulaConfig.class)
+			.withUserConfiguration(ClockConfig.class, QrDePrueba.class, SimuladorDePago.class, LibelulaConfig.class)
 			.withPropertyValues("eventos.pago.libelula.url=https://api.libelula.bo",
 					"eventos.pago.libelula.url-del-sitio=https://sarao.site");
 

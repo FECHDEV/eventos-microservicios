@@ -113,7 +113,9 @@ asumir.
 - El nombre del proveedor aparece **solo** en su adaptador y en su
   configuración; nunca en entidades, servicios, controladores ni en la API.
   No usar nombres de otros proveedores (Mercado Pago, Stripe, PayPal u
-  otros) en código ni documentación.
+  otros) en código ni documentación. Excepción (22/12/2026): **PagosYa**, solo
+  para el QR de prueba del simulador (`docs/decisiones.md` → «QR de prueba en el
+  simulador»).
 - Estados: pendiente, pagado, expirado, error. No existe "rechazado": en un
   pago por QR el cliente paga desde su banco, y un fallo nunca llega al
   sistema.
